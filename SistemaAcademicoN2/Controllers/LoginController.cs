@@ -6,14 +6,16 @@ namespace SistemaAcademicoN2.Controllers
     {
         public IActionResult Index()
         {
-            return View();
+            HttpContext.Session.SetString("Logado", "true");
+            return RedirectToAction("Professor", "Home");
+            //return View();
         }
         public IActionResult FazLogin(string usuario, string senha)
         {
             if (usuario == "admin" && senha == "1234")
             {
                 HttpContext.Session.SetString("Logado", "true");
-                return RedirectToAction("index", "Home");
+                return RedirectToAction("Professor", "Home");
             }
             else
             {
