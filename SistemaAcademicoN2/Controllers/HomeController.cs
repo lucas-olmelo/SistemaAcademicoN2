@@ -4,7 +4,7 @@ using System.Diagnostics;
 
 namespace SistemaAcademicoN2.Controllers
 {
-    public class HomeController : Controller
+    public class HomeController : PadraoController
     {
         private readonly ILogger<HomeController> _logger;
 
@@ -15,6 +15,7 @@ namespace SistemaAcademicoN2.Controllers
 
         public IActionResult Index()
         {
+            ViewBag.Logado = VerificaUserLogado(HttpContext.Session);
             return View();
         }
 
