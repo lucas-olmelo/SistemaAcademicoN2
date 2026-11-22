@@ -1,0 +1,48 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<fieldset id="areaFiltro" class="form-group">
+    <legend>Consulta avançada de Tarefas</legend>
+    <div class="row">
+        <div class="col-lg-1">
+            ID<br />
+            <input type="number" id="Id" class="form-control" />
+        </div>
+        <div class="col-lg-3">
+            Título<br />
+            <input type="text" id="Titulo" class="form-control" />
+        </div>
+        <div class="col-lg-4">
+            Descrição<br />
+            <input type="text" id="Descricao" class="form-control" />
+        </div>
+        <div class="col-lg-2">
+            Data de Entrega<br />
+            <input type="date" id="DataEntrega" class="form-control" />
+        </div>
+        <div class="col-lg-2">
+            Pontuação Máxima<br />
+            <input type="number" step="0.01" id="PontuacaoMaxima" class="form-control" />
+        </div>
+    </div>
+    <br />
+    <div class="row">
+        <div class="col-lg-4">
+            Curso<br />
+            <select id="CursoID" class="form-control" asp-items="@ViewBag.Cursos"></select>
+        </div>
+        <div class="col-lg-4">
+            Professor<br />
+            <select id="ProfessorID" class="form-control" asp-items="@ViewBag.Professores"></select>
+        </div>
+        <div class="col-lg-2">
+            <br />
+            <input type="button" id="btnFiltro" class="btn btn-success" value="Aplicar"
+                   onclick="aplicaFiltroConsultaAvancada()" />
+        </div>
+    </div>
+</fieldset>
+
+<div id="resultadoConsulta" class="table-responsive">
+</div>

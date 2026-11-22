@@ -1,0 +1,25 @@
+﻿@model List<TarefaViewModel>
+
+<table class="table table-striped">
+    <tr>
+        <th>ID</th>
+        <th>Título</th>
+        <th>Descrição</th>
+        <th>Data de Entrega</th>
+        <th>Pontuação Máxima</th>
+        <th>Curso</th>
+        <th>Professor</th>
+    </tr>
+    @foreach (var tarefa in Model)
+    {
+        <tr>
+            <td>@tarefa.Id</td>
+            <td>@tarefa.Titulo</td>
+            <td>@tarefa.Descricao</td>
+            <td>@tarefa.DataEntrega.ToShortDateString()</td>
+            <td>@tarefa.PontuacaoMaxima</td>
+            <td>@tarefa.CursoID</td>
+            <td>@tarefa.ProfessorID - @tarefa.NomeProfessor</td>
+        </tr>
+    }
+</table>
