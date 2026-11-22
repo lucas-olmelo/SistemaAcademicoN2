@@ -27,8 +27,6 @@ namespace SistemaAcademicoN2.Controllers
                 ModelState.AddModelError("Nota", "A nota da tarefa deve estar entre 0 e 10!");
         }
 
-        protected override 
-
         protected override void PreencheDadosParaView(string operacao, TarefaViewModel model)
         {
             ProfessorViewModel prof  = new ProfessorDAO().Consulta(model.ProfessorID);

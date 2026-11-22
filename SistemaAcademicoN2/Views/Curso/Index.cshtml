@@ -1,0 +1,43 @@
+﻿@model List<CursoViewModel> 
+@{
+    ViewData["Title"] = "Cursos";
+    Layout = "~/Views/Shared/_Layout.cshtml"; 
+    String titulo = "Listagem de Cursos";
+}
+
+<h2>@titulo</h2>
+<br />
+<table class="table table-responsive">
+    <tr>
+        <th>Ações</th>
+        <th>ID</th>
+        <th>Nome</th>
+        <th>Período</th>
+        <th>Carga Horária</th>
+        <th>Professor</th>
+    </tr>
+    @foreach (var curso in Model) 
+    { 
+        <tr>
+            <td>
+                <a href="/curso/Edit?id=@curso.Id" class="btn btn-warning">Editar</a>
+                <a href="javascript:apagarCurso(@curso.Id)" class="btn btn-danger">Excluir</a>
+            </td>
+            <td>@curso.Id</td>
+            <td>@curso.Nome</td>
+            <td>@curso.Periodo</td>
+            <td>@curso.CargaHoraria</td>
+            <td>@curso.NomeProfessor</td>
+        </tr>
+    } 
+</table>
+<br />
+<a href="/curso/create" class="btn btn-info">Novo Registro</a>
+
+<script>
+    function apagarCurso(id)
+    {
+        if (confirm('Confirma a exclusão do registro?'))
+            location.href = 'curso/Delete?id=' + id;
+    }
+</script>

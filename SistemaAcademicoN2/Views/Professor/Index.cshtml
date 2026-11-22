@@ -1,0 +1,44 @@
+﻿@model List<ProfessorViewModel> 
+@{
+    ViewData["Title"] = "Professores";
+    Layout = "~/Views/Shared/_Layout.cshtml"; 
+    String titulo = "Listagem de Professores";
+}
+
+<h2>@titulo</h2>
+<br />
+<table class="table table-responsive">
+    <tr>
+        <th>Ações</th>
+        <th>ID</th>
+        <th>Nome</th>
+        <th>Email</th>
+        <th>Titulo</th>
+        <th>Departamento</th>
+    </tr>
+    @foreach (var professor in Model) 
+    { 
+        <tr>
+            <td>
+                <a href="/professor/Edit?id=@professor.Id" class="btn btn-warning">Editar</a>
+                <a href="javascript:apagarProfessor(@professor.Id)" class="btn btn-danger">Excluir</a>
+            </td>
+            <td>@professor.Id</td>
+            <td>@professor.Nome</td>
+            <td>@professor.Email</td>
+            <td>@professor.Titulo</td>
+            <td>@professor.Departamento</td>
+            <td><img src="data:image/jpeg;base64,@professor.FotoEmBase64" style="width: 50px; height: 50px; border-radius: 50%"></td>
+        </tr>
+    } 
+</table>
+<br />
+<a href="/professor/create" class="btn btn-info">Novo Registro</a>
+
+<script>
+    function apagarProfessor(id)
+    {
+        if (confirm('Confirma a exclusão do registro?'))
+            location.href = 'professor/Delete?id=' + id;
+    }
+</script>

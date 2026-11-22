@@ -17,7 +17,10 @@ namespace SistemaAcademicoN2.DAO
         protected abstract SqlParameter[] CriaParametros(T model, bool incluirId = false);
         protected abstract T MontaModel(DataRow registro);
         protected abstract void SetTabela();
-        protected abstract void SetNomeSpListagem();
+        protected virtual void SetNomeSpListagem()
+        {
+            NomeSpListagem = "spListagem";
+        }
 
         public virtual void Insert(T model)
         {

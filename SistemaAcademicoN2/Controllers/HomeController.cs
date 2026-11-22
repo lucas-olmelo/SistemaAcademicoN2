@@ -15,11 +15,20 @@ namespace SistemaAcademicoN2.Controllers
 
         public IActionResult Index()
         {
-            ViewBag.Logado = VerificaUserLogado(HttpContext.Session);
             return View();
         }
 
         public IActionResult Sobre()
+        {
+            return View();
+        }
+
+        public IActionResult Professor()
+        {
+            return View();
+        }
+
+        public IActionResult Aluno()
         {
             return View();
         }

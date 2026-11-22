@@ -1,19 +1,30 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using SistemaAcademicoN2.DAO;
 
 namespace SistemaAcademicoN2.Controllers
 {
-    public class LoginController : PadraoController
+    public class LoginController : Controller
     {
         public IActionResult Index()
         {
+            //HttpContext.Session.SetString("Logado", "true");
+            //return RedirectToAction("Professor", "Home");
             return View();
         }
-        public IActionResult FazLogin(string usuario, string senha)
+        public IActionResult FazLogin(string email, string senha)
         {
-            if (usuario == "admin" && senha == "1234")
+            LoginDAO DAO = new LoginDAO();
+            var usuario = DAO.Login(email, senha);
+            if (usuario != null)
             {
                 HttpContext.Session.SetString("Logado", "true");
-                return RedirectToAction("index", "Home");
+                HttpContext.Session.SetString("Nome", usuario.Nome);
+                HttpContext.Session.SetString("TipoUsuario", usuario.TipoUsuario);
+
+                if (usuario.TipoUsuario == "Professor")
+                    return RedirectToAction("Professor", "Home");
+                else
+                    return RedirectToAction("Aluno", "Home");
             }
             else
             {
