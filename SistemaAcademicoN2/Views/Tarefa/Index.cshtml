@@ -13,11 +13,12 @@
 
 <table class="table table-responsive table-hover">
     <tr>
+        <th>Ações</th>
         <th>Id</th>
         <th>Titulo</th>
         <th>Descrição</th>
         <th>Data de Entrega</th>
-        <th>Nota</th>
+        <th>Pontuação Máxima</th>
         <th>Nome do Professor</th>
         <th>Nome do Curso</th>
     </tr>
@@ -26,18 +27,14 @@
     {
         <tr>
             <td>
-                <a href="/Tarefa/Edit?id=@tarefa.Id" title="Alterar">
-                    <img src="/img/edit.png" />
-                </a>
-                <a href="javascript:apagarTarefa(@tarefa.Id)" title="Excluir">
-                    <img src="/img/delete.png" />
-                </a>
+                <a href="/tarefa/Edit?id=@tarefa.Id" class="btn btn-warning">Editar</a>
+                <a href="javascript:apagarTarefa(@tarefa.Id)" class="btn btn-danger">Excluir</a>
             </td>
             <td>@tarefa.Id</td>
             <td>@tarefa.Titulo</td>
             <td>@tarefa.Descricao</td>
             <td>@tarefa.DataEntrega.ToShortDateString()</td>
-            <td>@tarefa.Nota</td>
+            <td>@tarefa.PontuacaoMaxima</td>
             <td>@tarefa.NomeProfessor</td>
             <td>@tarefa.NomeDisciplina</td>
         </tr>

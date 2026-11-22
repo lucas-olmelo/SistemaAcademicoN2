@@ -23,9 +23,19 @@ namespace SistemaAcademicoN2.DAO
             tarefa.Titulo = Convert.ToString(registro["Titulo"]);
             tarefa.Descricao = Convert.ToString(registro["Descricao"]);
             tarefa.DataEntrega = Convert.ToDateTime(registro["DataEntrega"]);
-            tarefa.Nota = Convert.ToDecimal(registro["Nota"]);
+            tarefa.PontuacaoMaxima = Convert.ToDecimal(registro["PontuacaoMaxima"]);
             tarefa.ProfessorID = Convert.ToInt32(registro["ProfessorID"]);
             tarefa.CursoID = Convert.ToInt32(registro["CursoID"]);
+
+            if (registro.Table.Columns.Contains("NomeCurso") && registro["NomeCurso"] != DBNull.Value)
+            {
+                tarefa.NomeDisciplina = registro["NomeCurso"].ToString();
+            }
+
+            if (registro.Table.Columns.Contains("NomeProfessor") && registro["NomeProfessor"] != DBNull.Value)
+            {
+                tarefa.NomeProfessor = registro["NomeProfessor"].ToString();
+            }
 
             return tarefa;
         }
@@ -37,7 +47,7 @@ namespace SistemaAcademicoN2.DAO
                 new SqlParameter("titulo", model.Titulo),
                 new SqlParameter("descricao", model.Descricao),
                 new SqlParameter("dataEntrega", model.DataEntrega),
-                new SqlParameter("nota", model.Nota),
+                new SqlParameter("pontuacaoMaxima", model.PontuacaoMaxima),
                 new SqlParameter("professorID", model.ProfessorID),
                 new SqlParameter("cursoID", model.CursoID)
             };

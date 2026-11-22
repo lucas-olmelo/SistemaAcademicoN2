@@ -9,7 +9,7 @@ namespace SistemaAcademicoN2.DAO
     {
         protected override void SetNomeSpListagem()
         {
-            NomeSpListagem = "spListagemCurso";
+            NomeSpListagem = "spListagemCursos";
         }
         protected override SqlParameter[] CriaParametros(CursoViewModel curso, bool incluirId = false)
         {

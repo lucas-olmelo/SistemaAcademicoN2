@@ -18,6 +18,7 @@ namespace SistemaAcademicoN2.Controllers
             if (usuario != null)
             {
                 HttpContext.Session.SetString("Logado", "true");
+                HttpContext.Session.SetString("Id", usuario.Id.ToString());
                 HttpContext.Session.SetString("Nome", usuario.Nome);
                 HttpContext.Session.SetString("TipoUsuario", usuario.TipoUsuario);
 
