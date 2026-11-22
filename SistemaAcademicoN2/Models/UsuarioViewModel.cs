@@ -1,10 +1,11 @@
 ﻿namespace SistemaAcademicoN2.Models
 {
-    public abstract class UsuarioViewModel : PadraoViewModel
+    public class UsuarioViewModel : PadraoViewModel
     {
         public virtual string Nome { get; set; }
         public virtual string Email { get; set; }
         public virtual string Senha { get; set; }
+        public string TipoUsuario { get; set; }
 
         /// <summary>
         /// Imagem recebida do form pelo controller
