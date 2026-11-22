@@ -7,15 +7,14 @@ namespace SistemaAcademicoN2.Controllers
     {
         public IActionResult Index()
         {
-            HttpContext.Session.SetString("Logado", "true");
-            HttpContext.Session.SetString("Id", "1");
-            HttpContext.Session.SetString("Nome", "Eduardo R. Marcelino");
-            HttpContext.Session.SetString("TipoUsuario", "Professor");
-
-            return RedirectToAction("Professor", "Home");
             //HttpContext.Session.SetString("Logado", "true");
+            //HttpContext.Session.SetString("Id", "1");
+            //HttpContext.Session.SetString("Nome", "Eduardo R. Marcelino");
+            //HttpContext.Session.SetString("TipoUsuario", "Professor");
+
             //return RedirectToAction("Professor", "Home");
-            //return View();
+
+            return View();
         }
         public IActionResult FazLogin(string email, string senha)
         {

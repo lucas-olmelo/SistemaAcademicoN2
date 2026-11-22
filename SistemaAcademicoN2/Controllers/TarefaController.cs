@@ -44,7 +44,7 @@ namespace SistemaAcademicoN2.Controllers
         private void PreparaListaCursosParaCombo()
         {
             CursoDAO cursoDao = new CursoDAO();
-            var cursos = cursoDao.Listagem();
+            var cursos = cursoDao.ListagemPorFk("ProfessorId", Convert.ToInt32(HttpContext.Session.GetString("Id")));
             List<SelectListItem> listaCurso = new List<SelectListItem>();
 
             listaCurso.Add(new SelectListItem("Selecione um curso...", "0"));
