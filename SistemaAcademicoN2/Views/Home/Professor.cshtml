@@ -1,34 +1,90 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
+﻿@model AtribuicaoMestreViewModel
+
+<p>Olá, @ViewBag.NomeUsuario.ToString().Split(' ')[0]!</p>
+<br/>
+
+<h2>Atribuição de Tarefas</h2>
+<form action="SalvarAtribuicao" method="post">
+    <label class="control-label">Curso</label>
+    <select id="CursoID" asp-items="ViewBag.Cursos" class="form-control" onchange="buscaTarefasEAlunos()"> </select>
+    @*<span asp-validation-for="CursoID" class="text-danger"></span>*@
+    <br />
+    <label asp-for="TarefaId" class="control-label">Tarefa</label>
+    <select id="TarefaId" asp-for="TarefaId" class="form-control"> </select>
+    @*<span asp-validation-for="CursoID" class="text-danger"></span>*@
+    <br />
+    <label for="DataAtribuicao" class="control-label">Data de Atribuição</label>
+    <input asp-for="DataAtribuicao" class="form-control"/>
+    <span asp-validation-for="DataAtribuicao" class="text-danger"></span>
+    <br />
+
+    <label class="control-label">Aluno</label>
+    <select id="AlunoId" class="form-control"> </select>
+    @*<span asp-validation-for="AlunoID" class="text-danger"></span>*@
+    <br />
+
+    <a onclick="adicionarAluno()" class="btn btn-primary">Adicionar aluno</a>
+    <a onclick="adicionarTodosAlunos()" class="btn btn-secondary">Adicionar todos os alunos</a>
+
+    <div id="blocoAtribuicoes" style="display: none;">
+        <table class="table table-responsive" id="tabelaAtribuicoes" >
+        <thead>
+            <tr>
+                <th>Ação</th>
+                <th>RA</th>
+                <th>Nome</th>
+                <th>Status</th>
+                <th>Nota</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+        </table>
+        <input type="submit" value="Salvar atribuição" id="btnSalvar" class="btn btn-success" />
+    </div>
+    <br />
+</form>
+
+@if (TempData["Sucesso"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+        <strong>Sucesso!</strong> @TempData["Sucesso"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+    </div>
 }
-<p>Olá, @ViewBag.NomeUsuario!</p>
-<br/>
 
-Alunos
-<br/>
-<a asp-area="" asp-controller="Aluno" asp-action="Create" class="btn btn-primary">Cadastrar aluno</a>
-<a asp-area="" asp-controller="Aluno" asp-action="Index" class="btn btn-secondary">Listagem de alunos</a>
-<br/>
-<br/>
+@if (TempData["Erro"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+        <strong>Atenção!</strong> @TempData["Erro"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+    </div>
+}
 
-Professores
-<br/>
-<a asp-area="" asp-controller="Professor" asp-action="Create" class="btn btn-primary">Cadastrar professor</a>
-<a asp-area="" asp-controller="Professor" asp-action="Index" class="btn btn-secondary">Listagem de professores</a>
-<br/>
-<br/>
+<div>
+    Alunos
+    <br/>
+    <a asp-area="" asp-controller="Aluno" asp-action="Create" class="btn btn-primary">Cadastrar aluno</a>
+    <a asp-area="" asp-controller="Aluno" asp-action="Index" class="btn btn-secondary">Listagem de alunos</a>
+    <br/>
+    <br/>
 
-Cursos
-<br/>
-<a asp-area="" asp-controller="Curso" asp-action="Create" class="btn btn-primary">Cadastrar curso</a>
-<a asp-area="" asp-controller="Curso" asp-action="Index" class="btn btn-secondary">Listagem de cursos</a>
-<br/>
-<br/>
+    Professores
+    <br/>
+    <a asp-area="" asp-controller="Professor" asp-action="Create" class="btn btn-primary">Cadastrar professor</a>
+    <a asp-area="" asp-controller="Professor" asp-action="Index" class="btn btn-secondary">Listagem de professores</a>
+    <br/>
+    <br/>
 
-Tarefas
-<br/>
-<a asp-area="" asp-controller="Tarefa" asp-action="Create" class="btn btn-primary">Criar tarefa</a>
-<a asp-area="" asp-controller="Tarefa" asp-action="Index" class="btn btn-secondary">Listagem de tarefas</a>
-<br/>
+    Cursos
+    <br/>
+    <a asp-area="" asp-controller="Curso" asp-action="Create" class="btn btn-primary">Cadastrar curso</a>
+    <a asp-area="" asp-controller="Curso" asp-action="Index" class="btn btn-secondary">Listagem de cursos</a>
+    <br/>
+    <br/>
+
+    Tarefas
+    <br/>
+    <a asp-area="" asp-controller="Tarefa" asp-action="Create" class="btn btn-primary">Criar tarefa</a>
+    <a asp-area="" asp-controller="Tarefa" asp-action="Index" class="btn btn-secondary">Listagem de tarefas</a>
+    <br/>
+</div>

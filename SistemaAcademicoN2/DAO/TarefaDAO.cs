@@ -42,20 +42,19 @@ namespace SistemaAcademicoN2.DAO
 
         protected override SqlParameter[] CriaParametros(TarefaViewModel model, bool incluirId = false)
         {
-            var p = new SqlParameter[]
-            {
-                new SqlParameter("titulo", model.Titulo),
-                new SqlParameter("descricao", model.Descricao),
-                new SqlParameter("dataEntrega", model.DataEntrega),
-                new SqlParameter("pontuacaoMaxima", model.PontuacaoMaxima),
-                new SqlParameter("professorID", model.ProfessorID),
-                new SqlParameter("cursoID", model.CursoID)
-            };
+            var parametros = new List<SqlParameter>();
+
             if (incluirId)
-            {
-                p[0] = new SqlParameter("id", model.Id);
-            }
-            return p;
+                parametros.Add(new SqlParameter("Id", model.Id));
+
+            parametros.Add(new SqlParameter("titulo", model.Titulo));
+            parametros.Add(new SqlParameter("descricao", model.Descricao));
+            parametros.Add(new SqlParameter("dataEntrega", model.DataEntrega));
+            parametros.Add(new SqlParameter("pontuacaoMaxima", model.PontuacaoMaxima));
+            parametros.Add(new SqlParameter("professorID", model.ProfessorID));
+            parametros.Add(new SqlParameter("cursoID", model.CursoID));
+
+            return parametros.ToArray();
         }
     }
 }

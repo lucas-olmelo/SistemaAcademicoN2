@@ -41,22 +41,23 @@
     }
 </table>
 
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
-
     function apagarTarefa(id)
     {
-        swal({
-            title: "Tem certeza?",
-            text: "Atenção, esta operação é irreversível!!!",
-            type: "warning",
+        Swal.fire({
+            title: 'Confirma a exclusão?',
+            text: "Essa ação não poderá ser desfeita!",
+            icon: 'warning',
             showCancelButton: true,
-            confirmButtonClass: "btn-danger",
-            confirmButtonText: "Sim!",
-            cancelButtonText: "Não",
-            closeOnConfirm: false
-        }, 
-        function () {
-            location.href = '/Tarefa/Delete?id=' + id;
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Sim, excluir!',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                location.href = '/Tarefa/Delete?id=' + id;
+            }
         });
     }
 </script>
