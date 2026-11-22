@@ -11,6 +11,7 @@ namespace SistemaAcademicoN2.DAO
         {
             NomeSpListagem = "spListagemCursos";
         }
+
         protected override SqlParameter[] CriaParametros(CursoViewModel curso, bool incluirId = false)
         {
             var parametros = new List<SqlParameter>();
@@ -49,6 +50,5 @@ namespace SistemaAcademicoN2.DAO
         {
             Tabela = "Cursos";
         }
-
     }
 }

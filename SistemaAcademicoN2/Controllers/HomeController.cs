@@ -93,7 +93,8 @@ namespace SistemaAcademicoN2.Controllers
         private void PreparaListaCursosParaCombo()
         {
             CursoDAO cursoDao = new CursoDAO();
-            var cursos = cursoDao.Listagem();
+            int Id = int.Parse(HttpContext.Session.GetString("Id") ?? "0");
+            var cursos = cursoDao.ListagemPorFk("ProfessorId", Id);
             List<SelectListItem> listaCurso = new List<SelectListItem>();
 
             listaCurso.Add(new SelectListItem("Selecione um curso...", "0"));
@@ -109,7 +110,7 @@ namespace SistemaAcademicoN2.Controllers
         public IActionResult BuscaTarefasAjax(int cursoID)
         {
             TarefaDAO tarefaDao = new TarefaDAO();
-            var tarefas = tarefaDao.Listagem();
+            var tarefas = tarefaDao.ListagemPorFk("CursoId", cursoID);
 
             List<SelectListItem> listaTarefa = new List<SelectListItem>();
 
@@ -127,7 +128,7 @@ namespace SistemaAcademicoN2.Controllers
         public IActionResult BuscaAlunosAjax(int cursoID)
         {
             AlunoDAO alunoDao = new AlunoDAO();
-            var alunos = alunoDao.Listagem();
+            var alunos = alunoDao.ListagemPorFk("CursoId", cursoID);
 
             var listaAluno = new List<object>
             {
