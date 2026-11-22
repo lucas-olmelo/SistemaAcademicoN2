@@ -14,18 +14,18 @@ namespace SistemaAcademicoN2.DAO
 
         protected string Tabela { get; set; }
         protected string NomeSpListagem { get; set; } = "spListagem";
-        protected abstract SqlParameter[] CriaParametros(T model);
+        protected abstract SqlParameter[] CriaParametros(T model, bool incluirId = false);
         protected abstract T MontaModel(DataRow registro);
         protected abstract void SetTabela();
         protected abstract void SetNomeSpListagem();
 
         public virtual void Insert(T model)
         {
-            HelperDAO.ExecutaProc("spInsert_" + Tabela, CriaParametros(model));
+            HelperDAO.ExecutaProc("spInsert_" + Tabela, CriaParametros(model, false));
         }
         public virtual void Update(T model)
         {
-            HelperDAO.ExecutaProc("spUpdate_" + Tabela, CriaParametros(model));
+            HelperDAO.ExecutaProc("spUpdate_" + Tabela, CriaParametros(model, true));
         }
         public virtual void Delete(int id)
         {

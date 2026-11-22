@@ -1,0 +1,51 @@
+﻿using SistemaAcademicoN2.Models;
+using System.Data.SqlClient;
+using System.Data;
+
+namespace SistemaAcademicoN2.DAO
+{
+    public class TarefaDAO : PadraoDAO<TarefaViewModel>
+    {
+        protected override void SetTabela()
+        {
+            Tabela = "Tarefas";
+        }
+
+        protected override void SetNomeSpListagem()
+        {
+            NomeSpListagem = "spListagemTarefas";
+        }
+
+        protected override TarefaViewModel MontaModel(DataRow registro)
+        {
+            TarefaViewModel tarefa = new TarefaViewModel();
+            tarefa.Id = Convert.ToInt32(registro["Id"]);
+            tarefa.Titulo = Convert.ToString(registro["Titulo"]);
+            tarefa.Descricao = Convert.ToString(registro["Descricao"]);
+            tarefa.DataEntrega = Convert.ToDateTime(registro["DataEntrega"]);
+            tarefa.Nota = Convert.ToDecimal(registro["Nota"]);
+            tarefa.ProfessorID = Convert.ToInt32(registro["ProfessorID"]);
+            tarefa.CursoID = Convert.ToInt32(registro["CursoID"]);
+
+            return tarefa;
+        }
+
+        protected override SqlParameter[] CriaParametros(TarefaViewModel model, bool incluirId = false)
+        {
+            var p = new SqlParameter[]
+            {
+                new SqlParameter("titulo", model.Titulo),
+                new SqlParameter("descricao", model.Descricao),
+                new SqlParameter("dataEntrega", model.DataEntrega),
+                new SqlParameter("nota", model.Nota),
+                new SqlParameter("professorID", model.ProfessorID),
+                new SqlParameter("cursoID", model.CursoID)
+            };
+            if (incluirId)
+            {
+                p[0] = new SqlParameter("id", model.Id);
+            }
+            return p;
+        }
+    }
+}

@@ -1,0 +1,65 @@
+﻿@model List<SistemaAcademicoN2.Models.TarefaViewModel>
+
+@{
+    ViewData["Title"] = "Listagem de Tarefas";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Listagem de Tarefas</h2>
+
+<br />
+<a href="/Tarefa/Create" class="btn btn-outline-secondary">Nova Tarefa</a>
+<br />
+
+<table class="table table-responsive table-hover">
+    <tr>
+        <th>Id</th>
+        <th>Titulo</th>
+        <th>Descrição</th>
+        <th>Data de Entrega</th>
+        <th>Nota</th>
+        <th>Nome do Professor</th>
+        <th>Nome do Curso</th>
+    </tr>
+
+    @foreach (var tarefa in Model)
+    {
+        <tr>
+            <td>
+                <a href="/Tarefa/Edit?id=@tarefa.Id" title="Alterar">
+                    <img src="/img/edit.png" />
+                </a>
+                <a href="javascript:apagarTarefa(@tarefa.Id)" title="Excluir">
+                    <img src="/img/delete.png" />
+                </a>
+            </td>
+            <td>@tarefa.Id</td>
+            <td>@tarefa.Titulo</td>
+            <td>@tarefa.Descricao</td>
+            <td>@tarefa.DataEntrega.ToShortDateString()</td>
+            <td>@tarefa.Nota</td>
+            <td>@tarefa.NomeProfessor</td>
+            <td>@tarefa.NomeDisciplina</td>
+        </tr>
+    }
+</table>
+
+<script>
+
+    function apagarTarefa(id)
+    {
+        swal({
+            title: "Tem certeza?",
+            text: "Atenção, esta operação é irreversível!!!",
+            type: "warning",
+            showCancelButton: true,
+            confirmButtonClass: "btn-danger",
+            confirmButtonText: "Sim!",
+            cancelButtonText: "Não",
+            closeOnConfirm: false
+        }, 
+        function () {
+            location.href = '/Tarefa/Delete?id=' + id;
+        });
+    }
+</script>
