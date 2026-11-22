@@ -383,6 +383,54 @@ AS BEGIN
 END
 GO
 
+CREATE PROCEDURE [dbo].[spConsultaAvancadaTarefas]
+(
+    @id INT,
+    @titulo VARCHAR(MAX),
+    @descricao VARCHAR(MAX),
+    @dataEntrega DATETIME,
+    @pontuacaoMaxima DECIMAL(10, 2), -- Ajuste para FLOAT ou INT se for o tipo na sua tabela TAREFAS
+    @cursoID INT,
+    @professorID INT
+)
+AS
+BEGIN
+    DECLARE @idIni INT
+    DECLARE @idFim INT
+
+    DECLARE @cursoIni INT
+    DECLARE @cursoFim INT
+
+    DECLARE @profIni INT
+    DECLARE @profFim INT
+
+    -- Se @id for 0 (não preenchido), busca todos os IDs; caso contrário, filtra pelo ID exato
+    SET @idIni = CASE @id WHEN 0 THEN 0 ELSE @id END
+    SET @idFim = CASE @id WHEN 0 THEN 999999999 ELSE @id END
+
+    -- Se @cursoID for 0 ("TODOS"), busca todos os cursos; caso contrário, filtra pelo curso escolhido
+    SET @cursoIni = CASE @cursoID WHEN 0 THEN 0 ELSE @cursoID END
+    SET @cursoFim = CASE @cursoID WHEN 0 THEN 999999999 ELSE @cursoID END
+
+    -- Se @professorID for 0 ("TODOS"), busca todos os professores; caso contrário, filtra pelo professor escolhido
+    SET @profIni = CASE @professorID WHEN 0 THEN 0 ELSE @professorID END
+    SET @profFim = CASE @professorID WHEN 0 THEN 999999999 ELSE @professorID END
+
+    SELECT 
+        t.*,
+        p.Nome AS 'NomeProfessor' -- Verifique se o campo na tabela Professores se chama Nome
+    FROM TAREFAS t
+    INNER JOIN Professores p ON t.ProfessorID = p.Id -- Verifique o nome exato da tabela e colunas de Professores
+    WHERE 
+        t.Id BETWEEN @idIni AND @idFim
+        AND t.Titulo LIKE '%' + ISNULL(@titulo, '') + '%'
+        AND ISNULL(t.Descricao, '') LIKE '%' + ISNULL(@descricao, '') + '%'
+        AND t.DataEntrega >= @dataEntrega
+        AND (@pontuacaoMaxima IS NULL OR @pontuacaoMaxima = 0 OR t.PontuacaoMaxima = @pontuacaoMaxima)
+        AND t.CursoID BETWEEN @cursoIni AND @cursoFim
+        AND t.ProfessorID BETWEEN @profIni AND @profFim;
+END
+GO
 
 -- ============================================================================
 -- STORED PROCEDURES LOGIN
