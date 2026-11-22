@@ -77,5 +77,21 @@ namespace SistemaAcademicoN2.DAO
                 lista.Add(MontaModel(registro));
             return lista;
         }
+
+        public virtual List<T> ListagemPorFk(string campoFk, int fkId)
+        {
+            var p = new SqlParameter[]
+            {
+                new SqlParameter("tabela", Tabela),
+                new SqlParameter("campoFk", campoFk),
+                new SqlParameter("fkId", fkId),
+                new SqlParameter("Ordem", "1") // 1 é o primeiro campo da tabela
+            };
+            var tabela = HelperDAO.ExecutaProcSelect("spListagemPorFk", p);
+            List<T> lista = new List<T>();
+            foreach (DataRow registro in tabela.Rows)
+                lista.Add(MontaModel(registro));
+            return lista;
+        }
     }
 }

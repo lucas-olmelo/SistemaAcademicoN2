@@ -1,5 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using SistemaAcademicoN2.DAO;
 using SistemaAcademicoN2.Models;
+using System.Data.SqlClient;
 using System.Diagnostics;
 
 namespace SistemaAcademicoN2.Controllers
@@ -25,7 +29,10 @@ namespace SistemaAcademicoN2.Controllers
 
         public IActionResult Professor()
         {
-            return View();
+            PreparaListaCursosParaCombo();
+            var model = new AtribuicaoMestreViewModel();
+            model.DataAtribuicao = DateTime.Now;
+            return View(model);
         }
 
         public IActionResult Aluno()
@@ -33,10 +40,113 @@ namespace SistemaAcademicoN2.Controllers
             return View();
         }
 
+        public IActionResult SalvarAtribuicao(AtribuicaoMestreViewModel model)
+        {
+            try
+            {
+                ValidaDados(model);
+                if (ModelState.IsValid == false)
+                {
+                    return View("Professor", model);
+                }
+                else
+                {
+                    AtribuicaoDAO dao = new AtribuicaoDAO();
+                    dao.InserirEmLote(model);
+                    TempData["Sucesso"] = $"Tarefa atribuída com sucesso para {model.Itens.Count} aluno(s)!";
+                    return RedirectToAction("Professor");
+                }
+            }
+            catch (SqlException ex) when (ex.Number == 2627 || ex.Number == 2601)
+            {
+                // Erro 2627/2601: Violação da constraint UNIQUE (TarefaId, AlunoId)
+                TempData["Erro"] = "Um ou mais alunos selecionados já possuem esta tarefa atribuída.";
+                return RedirectToAction("Professor");
+            }
+            catch (Exception erro)
+            {
+                return View("Error", new ErrorViewModel(erro.ToString()));
+            }
+        }
+
+        private void ValidaDados(AtribuicaoMestreViewModel model)
+        {
+            ModelState.Clear();
+
+            if (model.TarefaId <= 0)
+            {
+                ModelState.AddModelError("TarefaId", "Selecione uma tarefa válida.");
+            }
+
+            if (model.Itens == null || model.Itens.Count == 0)
+            {
+                ModelState.AddModelError("Itens", "Adicione pelo menos um aluno antes de salvar.");
+            }
+        }
+
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
+
+        private void PreparaListaCursosParaCombo()
+        {
+            CursoDAO cursoDao = new CursoDAO();
+            int Id = int.Parse(HttpContext.Session.GetString("Id") ?? "0");
+            var cursos = cursoDao.ListagemPorFk("ProfessorId", Id);
+            List<SelectListItem> listaCurso = new List<SelectListItem>();
+
+            listaCurso.Add(new SelectListItem("Selecione um curso...", "0"));
+
+            foreach (var curso in cursos)
+            {
+                SelectListItem item = new SelectListItem(curso.Nome, curso.Id.ToString());
+                listaCurso.Add(item);
+            }
+            ViewBag.Cursos = listaCurso;
+        }
+
+        public IActionResult BuscaTarefasAjax(int cursoID)
+        {
+            TarefaDAO tarefaDao = new TarefaDAO();
+            var tarefas = tarefaDao.ListagemPorFk("CursoId", cursoID);
+
+            List<SelectListItem> listaTarefa = new List<SelectListItem>();
+
+            listaTarefa.Add(new SelectListItem("Selecione uma tarefa...", "0"));
+
+            foreach (var tarefa in tarefas)
+            {
+                SelectListItem item = new SelectListItem(tarefa.Titulo, tarefa.Id.ToString());
+                listaTarefa.Add(item);
+            }
+            
+            return Json(listaTarefa);
+        }
+
+        public IActionResult BuscaAlunosAjax(int cursoID)
+        {
+            AlunoDAO alunoDao = new AlunoDAO();
+            var alunos = alunoDao.ListagemPorFk("CursoId", cursoID);
+
+            var listaAluno = new List<object>
+            {
+                new { value = "0", text = "Selecione um aluno...", ra = "-" }
+            };
+
+            foreach (var aluno in alunos)
+            {
+                listaAluno.Add(new
+                {
+                    value = aluno.Id.ToString(),
+                    text = aluno.Nome,
+                    ra = aluno.RA
+                });
+            }
+
+            return Json(listaAluno);
+        }
     }
 }
+
