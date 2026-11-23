@@ -37,7 +37,18 @@ namespace SistemaAcademicoN2.Controllers
 
         public IActionResult Aluno()
         {
-            return View();
+            try
+            {
+                ViewBag.Curso = new CursoDAO().Consulta(new AlunoDAO().Consulta(int.Parse(HttpContext.Session.GetString("Id"))).CursoID).Nome;
+
+                AtribuicaoDAO DAO = new AtribuicaoDAO();
+                List<AtribuicaoItemViewModel> lista = DAO.Listagem(int.Parse(HttpContext.Session.GetString("Id")));
+                return View("Aluno", lista);
+            }
+            catch (Exception erro)
+            {
+                return View("Error", new ErrorViewModel(erro.ToString()));
+            }
         }
 
         public IActionResult SalvarAtribuicao(AtribuicaoMestreViewModel model)

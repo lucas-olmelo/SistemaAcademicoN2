@@ -30,7 +30,8 @@ namespace SistemaAcademicoN2.Controllers
                 if (usuario.TipoUsuario == "Professor")
                     return RedirectToAction("Professor", "Home");
                 else
-                    return RedirectToAction("Aluno", "Home");
+                    HttpContext.Session.SetString("TipoUsuario", usuario.TipoUsuario);
+                return RedirectToAction("Aluno", "Home");
             }
             else
             {

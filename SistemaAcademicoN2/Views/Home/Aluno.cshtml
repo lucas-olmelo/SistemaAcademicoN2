@@ -1,7 +1,64 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model List<AtribuicaoItemViewModel>
 @{
+    ViewData["Title"] = "Lista de Tarefas";
+    Layout = "~/Views/Shared/_Layout.cshtml"; 
+    String titulo = "Listagem de Tarefas";
 }
-<p>Olá, @ViewBag.NomeUsuario.ToString().Split(' ')[0]!</p>
+<div class="d-flex justify-content-between align-items-center w-100 me-3">
+    <p class="display-4">Olá, @ViewBag.NomeUsuario.ToString().Split(' ')[0]!</p>
+    <p class="display-6">@ViewBag.Curso</p>
+</div>
+
 <br/>
+
+<h2>@titulo</h2>
+<br />
+
+<div class="accordion" id="accordionTarefas">
+    @foreach (var tarefa in Model) 
+    {
+        string headingId = $"heading-{tarefa.Id}";
+        string collapseId = $"collapse-{tarefa.Id}";
+
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="@headingId">
+                <button class="accordion-button collapsed" type="button" 
+                        data-bs-toggle="collapse" 
+                        data-bs-target="#@collapseId" 
+                        aria-expanded="false" 
+                        aria-controls="@collapseId">
+                    <div class="d-flex justify-content-between align-items-center w-100 me-3">
+                        <span>@tarefa.TituloTarefa</span>
+
+                        @if (tarefa.Status == "Entregue")
+                        {
+                            <span class="badge bg-success">@tarefa.Status</span>
+                        }
+                        else if (tarefa.Status == "Pendente")
+                        {
+                            <span class="badge bg-warning text-dark">@tarefa.Status</span>
+                        }
+                        else if (tarefa.Status == "Avaliada")
+                        {
+                            <span class="badge bg-primary">@tarefa.Status</span>
+                        }
+                    </div>
+                </button>
+            </h2>
+            <div id="@collapseId" class="accordion-collapse collapse" 
+                aria-labelledby="@headingId" 
+                data-bs-parent="#accordionTarefas">
+                <div class="accordion-body">
+                    @tarefa.DescricaoTarefa
+                    <br/><br/>
+                    <strong>Nota: </strong>@tarefa.NotaObtida / @tarefa.PontuacaoMaxima
+                    <br/>
+                    <strong>Professor: </strong>@tarefa.NomeProfessor
+                    <br/>
+                    <strong>Data de entrega: </strong>@tarefa.DataEntrega
+                </div>
+            </div>
+        </div>
+    }
+</div>
+<br />

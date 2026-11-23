@@ -186,6 +186,27 @@ CREATE OR ALTER PROCEDURE spProximoId
 AS BEGIN
     EXEC('SELECT ISNULL(MAX(Id) +1, 1) AS MAIOR FROM '+@tabela)
 END
+GO
+
+-- ============================================================================
+-- STORED PROCEDURE PARA BUSCA DE UMA TABELA, FILTRANDO PELA FOREIGN KEY
+-- ============================================================================
+CREATE OR ALTER PROCEDURE spListagemPorFk
+(
+    @tabela VARCHAR(50),
+    @ordem VARCHAR(50),
+    @campoFk VARCHAR(50),
+    @fkId INT
+)
+AS BEGIN
+    DECLARE @sql VARCHAR(255);
+    SET @sql = 'SELECT * FROM ' + @tabela + ' WHERE ' + @campoFk + ' = ' + CAST(@fkId AS VARCHAR(50)) + ' ORDER BY ' + @ordem
+    PRINT @sql
+    EXEC(@sql)
+END
+GO
+
+--execute spListagemPorFk 'ATRIBUICAO_TAREFA', 1, 'AlunoId', 1
 
 -- ============================================================================
 -- STORED PROCEDURES ALUNOS
@@ -250,6 +271,19 @@ AS BEGIN
     SELECT Cursos.*, Professores.Nome AS NomeProfessor
     FROM Cursos
     LEFT JOIN Professores ON Cursos.ProfessorId = Professores.Id
+    ORDER BY 1
+END
+GO
+
+CREATE OR ALTER PROCEDURE spListagemCursosPorProfessor
+    @tabela VARCHAR(50),
+    @professorId INT,
+    @ordem VARCHAR(50)
+AS BEGIN
+    SELECT Cursos.*, Professores.Nome AS NomeProfessor
+    FROM Cursos
+    LEFT JOIN Professores ON Cursos.ProfessorId = Professores.Id
+    WHERE ProfessorId = @professorId
     ORDER BY 1
 END
 GO
@@ -383,54 +417,6 @@ AS BEGIN
 END
 GO
 
-CREATE PROCEDURE [dbo].[spConsultaAvancadaTarefas]
-(
-    @id INT,
-    @titulo VARCHAR(MAX),
-    @descricao VARCHAR(MAX),
-    @dataEntrega DATETIME,
-    @pontuacaoMaxima DECIMAL(10, 2), -- Ajuste para FLOAT ou INT se for o tipo na sua tabela TAREFAS
-    @cursoID INT,
-    @professorID INT
-)
-AS
-BEGIN
-    DECLARE @idIni INT
-    DECLARE @idFim INT
-
-    DECLARE @cursoIni INT
-    DECLARE @cursoFim INT
-
-    DECLARE @profIni INT
-    DECLARE @profFim INT
-
-    -- Se @id for 0 (não preenchido), busca todos os IDs; caso contrário, filtra pelo ID exato
-    SET @idIni = CASE @id WHEN 0 THEN 0 ELSE @id END
-    SET @idFim = CASE @id WHEN 0 THEN 999999999 ELSE @id END
-
-    -- Se @cursoID for 0 ("TODOS"), busca todos os cursos; caso contrário, filtra pelo curso escolhido
-    SET @cursoIni = CASE @cursoID WHEN 0 THEN 0 ELSE @cursoID END
-    SET @cursoFim = CASE @cursoID WHEN 0 THEN 999999999 ELSE @cursoID END
-
-    -- Se @professorID for 0 ("TODOS"), busca todos os professores; caso contrário, filtra pelo professor escolhido
-    SET @profIni = CASE @professorID WHEN 0 THEN 0 ELSE @professorID END
-    SET @profFim = CASE @professorID WHEN 0 THEN 999999999 ELSE @professorID END
-
-    SELECT 
-        t.*,
-        p.Nome AS 'NomeProfessor' -- Verifique se o campo na tabela Professores se chama Nome
-    FROM TAREFAS t
-    INNER JOIN Professores p ON t.ProfessorID = p.Id -- Verifique o nome exato da tabela e colunas de Professores
-    WHERE 
-        t.Id BETWEEN @idIni AND @idFim
-        AND t.Titulo LIKE '%' + ISNULL(@titulo, '') + '%'
-        AND ISNULL(t.Descricao, '') LIKE '%' + ISNULL(@descricao, '') + '%'
-        AND t.DataEntrega >= @dataEntrega
-        AND (@pontuacaoMaxima IS NULL OR @pontuacaoMaxima = 0 OR t.PontuacaoMaxima = @pontuacaoMaxima)
-        AND t.CursoID BETWEEN @cursoIni AND @cursoFim
-        AND t.ProfessorID BETWEEN @profIni AND @profFim;
-END
-GO
 
 -- ============================================================================
 -- STORED PROCEDURES LOGIN
@@ -449,8 +435,50 @@ AS BEGIN
 END
 GO
 
+-- ============================================================================
+-- STORED PROCEDURES ATRIBUIÇÃO DE TAREFAS
+-- ============================================================================
+CREATE PROCEDURE spInclui_AtribuicaoTarefa
+(
+    @TarefaId INT,
+    @AlunoId INT,
+    @DataAtribuicao DATETIME,
+    @Status VARCHAR(30)
+)
+AS
+BEGIN
+    INSERT INTO ATRIBUICAO_TAREFA (TarefaId, AlunoId, DataAtribuicao, Status)
+    VALUES (@TarefaId, @AlunoId, @DataAtribuicao, @Status);
+END
+GO
+
+CREATE OR ALTER PROCEDURE spListagem_AtribuicoesPorAluno
+(
+    @alunoId INT,
+    @ordem VARCHAR(50)
+)
+AS BEGIN
+    SELECT ATRIBUICAO_TAREFA.*, TAREFAS.Titulo, TAREFAS.Descricao, TAREFAS.DataEntrega, TAREFAS.PontuacaoMaxima, PROFESSORES.Nome AS 'NomeProfessor'
+    FROM ATRIBUICAO_TAREFA
+    INNER JOIN TAREFAS ON ATRIBUICAO_TAREFA.TarefaId = TAREFAS.Id
+    INNER JOIN PROFESSORES ON TAREFAS.ProfessorId = PROFESSORES.Id
+    WHERE ATRIBUICAO_TAREFA.AlunoId = @alunoId
+    ORDER BY 1
+END
+GO
+
+
+-- ============================================================================
+-- TESTES
+-- ============================================================================
+USE SistemaAcademicoDB;
+GO
+
 SELECT Alunos.Id, Alunos.Email, Alunos.Senha, Alunos.Nome, Alunos.Foto, 'Aluno' AS 'TipoPerfil'
 FROM Alunos
 UNION ALL
 SELECT Professores.Id, Professores.Email, Professores.Senha, Professores.Nome, Professores.Foto, 'Professor' AS 'TipoPerfil'
 FROM Professores
+
+SELECT * FROM TAREFAS
+SELECT * FROM ATRIBUICAO_TAREFA

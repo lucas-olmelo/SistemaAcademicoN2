@@ -56,5 +56,26 @@ namespace SistemaAcademicoN2.DAO
 
             return parametros.ToArray();
         }
+        public List<TarefaViewModel> ConsultaAvancadaTarefas(int id,string titulo,string descricao,DateTime dataEntrega,
+            decimal? pontuacaoMaxima,int cursoID,int professorID)
+        {
+            SqlParameter[] p = {
+        new SqlParameter("id", id),
+        new SqlParameter("titulo", titulo),
+        new SqlParameter("descricao", descricao),
+        new SqlParameter("dataEntrega", dataEntrega),
+        new SqlParameter("pontuacaoMaxima", (object)pontuacaoMaxima ?? DBNull.Value),
+        new SqlParameter("cursoID", cursoID),
+        new SqlParameter("professorID", professorID)
+    };
+
+            var tabela = HelperDAO.ExecutaProcSelect("spConsultaAvancadaTarefas", p);
+            var lista = new List<TarefaViewModel>();
+            foreach (DataRow dr in tabela.Rows)
+                lista.Add(MontaModel(dr));
+
+            return lista;
+        }
+
     }
 }

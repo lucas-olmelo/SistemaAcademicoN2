@@ -4,13 +4,33 @@ using System.Data.SqlClient;
 
 namespace SistemaAcademicoN2.DAO
 {
-    public class AtribuicaoDAO : PadraoDAO<AtribuicaoMestreViewModel>
+    public class AtribuicaoDAO : PadraoDAO<AtribuicaoItemViewModel>
     {
         protected override void SetTabela()
         {
             Tabela = "Atribuicao_Tarefa";
         }
-        protected override SqlParameter[] CriaParametros(AtribuicaoMestreViewModel model, bool incluirId = false)
+
+        protected override void SetNomeSpListagem()
+        {
+            NomeSpListagem = "spListagem_AtribuicoesPorAluno";
+        }
+
+        public List<AtribuicaoItemViewModel> Listagem(int id)
+        {
+            var p = new SqlParameter[]
+            {
+                new SqlParameter("alunoId", id),
+                new SqlParameter("Ordem", "1") // 1 é o primeiro campo da tabela
+            };
+            var tabela = HelperDAO.ExecutaProcSelect(NomeSpListagem, p);
+            List<AtribuicaoItemViewModel> lista = new List<AtribuicaoItemViewModel>();
+            foreach (DataRow registro in tabela.Rows)
+                lista.Add(MontaModel(registro));
+            return lista;
+        }
+
+        protected override SqlParameter[] CriaParametros(AtribuicaoItemViewModel model, bool incluirId = false)
         {
             SqlParameter[] parametros = new SqlParameter[3];
             parametros[0] = new SqlParameter("Id", model.Id);
@@ -29,9 +49,23 @@ namespace SistemaAcademicoN2.DAO
             return parametros;
         }
 
-        protected override AtribuicaoMestreViewModel MontaModel(DataRow registro)
+        protected override AtribuicaoItemViewModel MontaModel(DataRow registro)
         {
-            throw new NotImplementedException();
+            AtribuicaoItemViewModel item = new AtribuicaoItemViewModel()
+            {
+                Id = Convert.ToInt32(registro["Id"]),
+                AlunoId = Convert.ToInt32(registro["AlunoId"]),
+                DataAtribuicao = Convert.ToDateTime(registro["DataAtribuicao"]),
+                Status = registro["Status"].ToString(),
+                NotaObtida = registro["NotaObtida"] != DBNull.Value ? Convert.ToDecimal(registro["NotaObtida"]) : (decimal?)null,
+                TituloTarefa = registro["Titulo"].ToString(),
+                DescricaoTarefa = registro["Descricao"].ToString(),
+                DataEntrega = registro["DataEntrega"] != DBNull.Value ? Convert.ToDateTime(registro["DataEntrega"]) : (DateTime?)null,
+                PontuacaoMaxima = registro["PontuacaoMaxima"] != DBNull.Value ? Convert.ToDecimal(registro["PontuacaoMaxima"]) : 0,
+                NomeProfessor = registro["NomeProfessor"] != DBNull.Value ? registro["NomeProfessor"].ToString() : string.Empty
+            };
+
+            return item;
         }
 
         public void InserirEmLote(AtribuicaoMestreViewModel model)

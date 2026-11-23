@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using SistemaAcademicoN2.DAO;
 using SistemaAcademicoN2.Models;
+using System.Data.SqlTypes;
 
 namespace SistemaAcademicoN2.Controllers
 {
@@ -55,6 +56,73 @@ namespace SistemaAcademicoN2.Controllers
                 listaCurso.Add(item);
             }
             ViewBag.Cursos = listaCurso;
+        }
+
+        public IActionResult ExibeConsultaAvancada()
+        {
+            try
+            {
+                PreparaComboCursos();
+                PreparaComboProfessores();
+
+                ViewBag.Cursos.Insert(0, new SelectListItem("TODOS", "0"));
+                ViewBag.Professores.Insert(0, new SelectListItem("TODOS", "0"));
+
+                return View("ConsultaAvancada");
+            }
+            catch (Exception erro)
+            {
+                return View("Error", new ErrorViewModel(erro.Message));
+            }
+        }
+
+        public IActionResult ObtemDadosConsultaAvancada(int id,string titulo,string descricao,DateTime dataEntrega,
+                                                        decimal? pontuacaoMaxima,int cursoID,int professorID)
+        {
+            try
+            {
+                TarefaDAO dao = new TarefaDAO();
+
+                if (string.IsNullOrEmpty(titulo))
+                    titulo = "";
+
+                if (string.IsNullOrEmpty(descricao))
+                    descricao = "";
+
+                if (dataEntrega.Date == Convert.ToDateTime("01/01/0001"))
+                    dataEntrega = SqlDateTime.MinValue.Value;
+
+                var lista = dao.ConsultaAvancadaTarefas(id, titulo, descricao, dataEntrega, pontuacaoMaxima, cursoID, professorID);
+                return PartialView("pvGridTarefas", lista);
+            }
+            catch (Exception erro)
+            {
+                return Json(new { erro = true, msg = erro.Message });
+            }
+        }
+
+        private void PreparaComboCursos()
+        {
+            CursoDAO dao = new CursoDAO();
+            var lista = dao.Listagem();
+
+            List<SelectListItem> listaRetorno = new List<SelectListItem>();
+            foreach (var curso in lista)
+                listaRetorno.Add(new SelectListItem(curso.Nome, curso.Id.ToString())); // Ajuste "curso.Nome" caso a propriedade na CursoViewModel se chame Descricao ou Titulo
+
+            ViewBag.Cursos = listaRetorno;
+        }
+
+        private void PreparaComboProfessores()
+        {
+            ProfessorDAO dao = new ProfessorDAO();
+            var lista = dao.Listagem();
+
+            List<SelectListItem> listaRetorno = new List<SelectListItem>();
+            foreach (var prof in lista)
+                listaRetorno.Add(new SelectListItem(prof.Nome, prof.Id.ToString()));
+
+            ViewBag.Professores = listaRetorno;
         }
     }
 }
