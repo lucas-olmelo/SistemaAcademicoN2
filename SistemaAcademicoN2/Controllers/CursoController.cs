@@ -22,8 +22,14 @@ namespace SistemaAcademicoN2.Controllers
         {
             base.ValidaDados(curso, operacao);
 
-            if (string.IsNullOrEmpty(curso.Nome))
-                ModelState.AddModelError("Nome", "Preencha o nome.");
+            if (string.IsNullOrWhiteSpace(curso.Nome) || curso.Nome.Trim().Length < 3)
+                ModelState.AddModelError("Nome", "O nome deve ter no mínimo 3 caracteres.");
+            if (string.IsNullOrWhiteSpace(curso.Periodo))
+                ModelState.AddModelError("Periodo", "Preencha o período.");
+            if (string.IsNullOrWhiteSpace(curso.CargaHoraria.ToString()) || curso.CargaHoraria <= 0)
+                ModelState.AddModelError("CargaHoraria", "Preencha a carga horária.");
+            if (curso.ProfessorId <= 0)
+                ModelState.AddModelError("ProfessorId", "Informe o professor.");
         }
 
         private void PreparaListaProfessoresParaCombo()

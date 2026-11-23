@@ -19,8 +19,16 @@ namespace SistemaAcademicoN2.Controllers
         {
             base.ValidaDados(professor, operacao);
 
-            if (string.IsNullOrEmpty(professor.Nome))
-                ModelState.AddModelError("Nome", "Preencha o nome.");
+            if (string.IsNullOrWhiteSpace(professor.Nome) || professor.Nome.Trim().Length < 3)
+                ModelState.AddModelError("Nome", "O nome deve ter no mínimo 3 caracteres.");
+            if (string.IsNullOrWhiteSpace(professor.Email) || professor.Email.Trim().Length < 3)
+                ModelState.AddModelError("Email", "O email deve ter no mínimo 3 caracteres.");
+            if (string.IsNullOrWhiteSpace(professor.Senha) || professor.Senha.Trim().Length < 4)
+                ModelState.AddModelError("Senha", "Preencha a senha. A senha deve ter pelo menos 4 caracteres.");
+            if (string.IsNullOrWhiteSpace(professor.Titulo))
+                ModelState.AddModelError("Titulo", "Preencha o título.");
+            if (string.IsNullOrWhiteSpace(professor.Departamento))
+                ModelState.AddModelError("Departamento", "Preencha o departamento.");
 
             //Imagem será obrigatio apenas na inclusão.
             //Na alteração iremos considerar a que já estava salva.

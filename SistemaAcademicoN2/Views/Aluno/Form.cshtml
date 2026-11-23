@@ -29,7 +29,7 @@
             <br />
 
             <label for="RA" class="control-label">RA</label>
-            <input asp-for="RA" class="form-control" />
+            <input asp-for="RA" class="form-control" inputmode="numeric" maxlength="10"/>
             <span asp-validation-for="RA" class="text-danger"></span>
             <br />
 
@@ -38,29 +38,33 @@
             <span asp-validation-for="Email" class="text-danger"></span>
             <br />
 
-            <label for="Senha" class="control-label">Senha</label>
-            <input asp-for="Senha" class="form-control" />
-            <span asp-validation-for="Senha" class="text-danger"></span>
-            <br />
+            <label asp-for="Senha" class="control-label"></label>
+            <div class="input-group">
+                <input asp-for="Senha" type="password" value="@Model?.Senha" id="campoSenha" class="form-control" />
+                <button class="btn btn-outline-secondary" type="button" onclick="alternarSenha()">
+                    Mostrar
+                </button>
+            </div>
 
             <label for="CursoID" class="control-label">Curso</label>
             <select asp-for="CursoID" asp-items="ViewBag.Cursos" class="form-control"> </select>
             <span asp-validation-for="CursoID" class="text-danger"></span>
             <br />
 
-            <br />
             <input type="file" name="Foto" id="Foto" onchange="exibirFoto()" class="btn btn-secondary">
-            <img id="imgPreview" src="data:image/jpeg;base64,@Model.FotoEmBase64" class="img-responsive" width="100">
+            <br/>
+            <img id="imgPreview" src="data:image/jpeg;base64,@Model.FotoEmBase64" class="img-responsive" width="100" style="display: none; margin: 20px auto">
             <span asp-validation-for="Foto" class="text-danger"></span>
 
-
+            <br/>
             <input type="submit" value="Salvar dados" class="btn btn-success" />
             &nbsp;
-            <a href="javascript:history.back()" class="btn btn-info">Voltar</a>
+            <a href="javascript:history.back()" class="btn btn-outline-info">Voltar</a>
             <br />
         </form>
     </div>
 </div>
+
 <script>
     function exibirFoto() {
         var oFReader = new FileReader();
@@ -68,5 +72,19 @@
         oFReader.onload = function (oFREvent) {
             document.getElementById("imgPreview").src = oFREvent.target.result;
         };
+        $('#imgPreview').show();
+    }
+</script>
+<script>
+    function alternarSenha() {
+        const input = document.getElementById("campoSenha");
+        const botao = event.target;
+        if (input.type === "password") {
+            input.type = "text";
+            botao.textContent = "Ocultar";
+        } else {
+            input.type = "password";
+            botao.textContent = "Mostrar";
+        }
     }
 </script>

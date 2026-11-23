@@ -34,11 +34,26 @@
 </table>
 <br />
 <a href="/professor/create" class="btn btn-info">Novo Registro</a>
+<br/><br/>
+<a href="javascript:history.back()" class="btn btn-outline-info">Voltar</a>
 
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
     function apagarProfessor(id)
     {
-        if (confirm('Confirma a exclusão do registro?'))
-            location.href = 'professor/Delete?id=' + id;
+        Swal.fire({
+            title: 'Confirma a exclusão?',
+            text: "Essa ação não poderá ser desfeita!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Sim, excluir!',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                location.href = '/Professor/Delete?id=' + id;
+            }
+        });
     }
 </script>

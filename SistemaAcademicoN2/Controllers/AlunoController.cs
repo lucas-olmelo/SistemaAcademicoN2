@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc.Rendering;
 using SistemaAcademicoN2.DAO;
 using SistemaAcademicoN2.Models;
+using System.Text.RegularExpressions;
 
 namespace SistemaAcademicoN2.Controllers
 {
@@ -21,8 +22,19 @@ namespace SistemaAcademicoN2.Controllers
         protected override void ValidaDados(AlunoViewModel aluno, string operacao)
         {
             base.ValidaDados(aluno, operacao);
-            if (string.IsNullOrEmpty(aluno.Nome))
-                ModelState.AddModelError("Nome", "Preencha o nome.");
+            if (string.IsNullOrWhiteSpace(aluno.Nome) || aluno.Nome.Trim().Length < 3)
+                ModelState.AddModelError("Nome", "O nome deve ter no mínimo 3 caracteres.");
+            // Verifica se o RA foi preenchido e se possui apenas dígitos numéricos (0-9) com tamanho mínimo de 4
+            if (string.IsNullOrWhiteSpace(aluno.RA) || !Regex.IsMatch(aluno.RA, @"^\d{4,}$"))
+            {
+                ModelState.AddModelError("RA", "O RA deve conter apenas números e ter no mínimo 4 dígitos.");
+            }
+            if (string.IsNullOrWhiteSpace(aluno.Email) || aluno.Email.Trim().Length < 3)
+                ModelState.AddModelError("Email", "O email deve ter no mínimo 3 caracteres.");
+            if (string.IsNullOrWhiteSpace(aluno.Senha) || aluno.Senha.Trim().Length < 4)
+                ModelState.AddModelError("Senha", "Preencha a senha. A senha deve ter pelo menos 4 caracteres.");
+            if (aluno.CursoID <= 0)
+                ModelState.AddModelError("CursoID", "Informe o curso.");
 
             //Imagem será obrigatio apenas na inclusão.
             //Na alteração iremos considerar a que já estava salva.
