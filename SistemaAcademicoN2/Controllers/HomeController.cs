@@ -39,10 +39,11 @@ namespace SistemaAcademicoN2.Controllers
         {
             try
             {
-                ViewBag.Curso = new CursoDAO().Consulta(new AlunoDAO().Consulta(int.Parse(HttpContext.Session.GetString("Id"))).CursoID).Nome;
+                int IdAluno = int.Parse(HttpContext.Session.GetString("Id"));
+                ViewBag.Curso = new CursoDAO().Consulta(new AlunoDAO().Consulta(IdAluno).CursoID).Nome;
 
                 AtribuicaoDAO DAO = new AtribuicaoDAO();
-                List<AtribuicaoItemViewModel> lista = DAO.Listagem(int.Parse(HttpContext.Session.GetString("Id")));
+                List<AtribuicaoItemViewModel> lista = DAO.Listagem(IdAluno);
                 return View("Aluno", lista);
             }
             catch (Exception erro)
@@ -77,6 +78,51 @@ namespace SistemaAcademicoN2.Controllers
             catch (Exception erro)
             {
                 return View("Error", new ErrorViewModel(erro.ToString()));
+            }
+        }
+
+        public IActionResult ConcluirTarefa(int id)
+        {
+            try
+            {
+                // 1. Recupera o ID do aluno logado na Session (ajuste a chave se usar outro nome)
+                int? alunoLogadoId = int.Parse(HttpContext.Session.GetString("Id"));
+
+                if (alunoLogadoId == null)
+                {
+                    return RedirectToAction("Login", "Home");
+                }
+
+                AtribuicaoDAO dao = new AtribuicaoDAO();
+
+                /*
+                var atribuicao = dao.Consulta(id);
+
+                // 2. Validação de segurança: garante que a tarefa existe e pertence ao aluno logado
+                if (atribuicao == null || atribuicao.AlunoId != alunoLogadoId.Value)
+                {
+                    TempData["Erro"] = "Tarefa não encontrada ou acesso não permitido.";
+                    return RedirectToAction("Aluno");
+                }
+
+                // 3. Evita reenvio caso já tenha sido entregue ou avaliada
+                if (atribuicao.Status != "Pendente")
+                {
+                    TempData["Erro"] = "Esta tarefa já foi entregue anteriormente.";
+                    return RedirectToAction("Aluno");
+                }
+                */
+
+                // 4. Registra a entrega no banco
+                dao.RegistrarEntregaAluno(id);
+
+                TempData["Sucesso"] = "Tarefa entregue com sucesso!";
+                return RedirectToAction("Aluno");
+            }
+            catch (Exception ex)
+            {
+                TempData["Erro"] = "Erro ao registrar entrega: " + ex.Message;
+                return RedirectToAction("Aluno");
             }
         }
 

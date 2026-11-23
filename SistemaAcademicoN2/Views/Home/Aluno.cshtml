@@ -51,14 +51,93 @@
                 <div class="accordion-body">
                     @tarefa.DescricaoTarefa
                     <br/><br/>
-                    <strong>Nota: </strong>@tarefa.NotaObtida / @tarefa.PontuacaoMaxima
-                    <br/>
-                    <strong>Professor: </strong>@tarefa.NomeProfessor
-                    <br/>
-                    <strong>Data de entrega: </strong>@tarefa.DataEntrega
+                    <div class="d-flex justify-content-between align-items-center w-100 me-3">
+                        <div>
+                            <strong>Nota: </strong>
+                            @if (tarefa.NotaObtida.HasValue)
+                            {
+                                @tarefa.NotaObtida 
+                            } else {
+                                <span class="text-muted">--</span>
+                            }
+                            / @tarefa.PontuacaoMaxima
+                            <br/>
+                            <strong>Professor: </strong>@tarefa.NomeProfessor
+                            <br/>
+                            <strong>Data de entrega: </strong>@tarefa.DataEntrega
+                            <br/>
+                            @if (tarefa.Status == "Entregue")
+                            {
+                                <span class="text-muted">Tarefa enviada em @tarefa.DataConclusao. Aguardando avaliação do professor.</span>
+                            } else if (tarefa.Status == "Avaliada")
+                            {
+                                <span class="text-success">Tarefa avaliada.</span>
+                            }
+                        </div>
+                        @if (tarefa.Status == "Pendente")
+                        {
+                            <form id="form-entrega-@tarefa.Id" asp-controller="Home" asp-action="ConcluirTarefa" method="post">
+                                <input type="hidden" name="id" value="@tarefa.Id" />
+                                <button type="button" class="btn btn-success btn-sm" onclick="entregarTarefa(@tarefa.Id)">
+                                    Marcar como concluído
+                                </button>
+                            </form>
+                        }
+                    </div>
                 </div>
             </div>
         </div>
     }
 </div>
 <br />
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+@if (TempData["Sucesso"] != null)
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            Swal.fire({
+                title: 'Sucesso!',
+                text: @Html.Raw(Json.Serialize(TempData["Sucesso"])),
+                icon: 'success',
+                confirmButtonColor: '#198754',
+                confirmButtonText: 'OK'
+            });
+        });
+    </script>
+}
+
+@if (TempData["Erro"] != null)
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            Swal.fire({
+                title: 'Atenção!',
+                text: @Html.Raw(Json.Serialize(TempData["Erro"])),
+                icon: 'error',
+                confirmButtonColor: '#d33',
+                confirmButtonText: 'OK'
+            });
+        });
+    </script>
+}
+
+<script>
+    function entregarTarefa(id)
+    {
+        Swal.fire({
+            title: 'Confirma a entrega?',
+            text: "Essa ação não poderá ser desfeita!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#198754',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Sim, enviar!',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById('form-entrega-' + id).submit();
+            }
+        });
+    }
+</script>

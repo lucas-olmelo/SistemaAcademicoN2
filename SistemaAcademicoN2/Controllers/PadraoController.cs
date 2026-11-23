@@ -18,7 +18,7 @@ namespace SistemaAcademicoN2.Controllers
                 ApenasProfessor = false;
             }
 
-            if (controller == "Home" && action == "Aluno")
+            if (controller == "Home" && (action == "Aluno" || action == "ConcluirTarefa"))
             {
                 ApenasProfessor = false;
             }

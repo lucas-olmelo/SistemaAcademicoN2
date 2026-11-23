@@ -16,6 +16,7 @@ namespace SistemaAcademicoN2.Models
         public DateTime DataAtribuicao { get; set; }
 
         public DateTime? DataEntrega { get; set; }
+        public DateTime? DataConclusao { get; set; }
         public string Status { get; set; }
         public decimal? NotaObtida { get; set; }
         public decimal PontuacaoMaxima { get; set; }

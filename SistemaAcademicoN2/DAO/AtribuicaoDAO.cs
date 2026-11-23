@@ -57,6 +57,7 @@ namespace SistemaAcademicoN2.DAO
                 AlunoId = Convert.ToInt32(registro["AlunoId"]),
                 DataAtribuicao = Convert.ToDateTime(registro["DataAtribuicao"]),
                 Status = registro["Status"].ToString(),
+                DataConclusao = registro["DataConclusao"] != DBNull.Value ? Convert.ToDateTime(registro["DataConclusao"]) : (DateTime?)null,
                 NotaObtida = registro["NotaObtida"] != DBNull.Value ? Convert.ToDecimal(registro["NotaObtida"]) : (decimal?)null,
                 TituloTarefa = registro["Titulo"].ToString(),
                 DescricaoTarefa = registro["Descricao"].ToString(),
@@ -75,6 +76,19 @@ namespace SistemaAcademicoN2.DAO
                 SqlParameter[] parametros = CriaParametros(model, item);
                 HelperDAO.ExecutaProc("spInclui_AtribuicaoTarefa", parametros);
             }
+        }
+
+        public void RegistrarEntregaAluno(int atribuicaoId)
+        {
+            SqlParameter[] parametros = new SqlParameter[]
+            {
+                new SqlParameter("Id", atribuicaoId),
+                new SqlParameter("DataConclusao", DateTime.Now),
+                new SqlParameter("Status", "Entregue"),
+                new SqlParameter("ObservacaoProfessor", "Aguardando correção")
+            };
+
+            HelperDAO.ExecutaProc("spEntrega_AtribuicaoTarefa", parametros);
         }
     }
 }

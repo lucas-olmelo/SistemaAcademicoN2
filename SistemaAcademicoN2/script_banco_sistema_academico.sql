@@ -467,6 +467,23 @@ AS BEGIN
 END
 GO
 
+CREATE PROCEDURE spEntrega_AtribuicaoTarefa
+(
+    @Id INT,
+    @DataConclusao DATETIME,
+    @Status VARCHAR(30),
+    @ObservacaoProfessor VARCHAR(255)
+)
+AS
+BEGIN
+    UPDATE ATRIBUICAO_TAREFA
+    SET DataConclusao = @DataConclusao,
+        Status = @Status,
+        ObservacaoProfessor = @ObservacaoProfessor
+    WHERE Id = @Id;
+END
+GO
+
 
 -- ============================================================================
 -- TESTES
@@ -482,3 +499,5 @@ FROM Professores
 
 SELECT * FROM TAREFAS
 SELECT * FROM ATRIBUICAO_TAREFA
+
+UPDATE ATRIBUICAO_TAREFA SET DataConclusao = '2026-11-21 20:00:00' WHERE Id = 1
