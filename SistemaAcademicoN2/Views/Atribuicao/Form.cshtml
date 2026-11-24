@@ -1,0 +1,63 @@
+﻿@model AtribuicaoItemViewModel
+@{
+    ViewData["Title"] = "Edição de Atribuição";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<h2>Edição de Atribuição</h2>
+
+<div class="row">
+    <div class="col-md-8">
+        <form action="Save" method="post" class="col-md-4">
+            <input type="hidden" name="Operacao" value="@ViewBag.Operacao" />
+
+            <label for="Id" class="control-label">ID</label>
+            <input asp-for="Id" class="form-control disabled" readonly />
+            <span asp-validation-for="Id" class="text-danger"></span>
+            <br />
+
+            <label for="NomeAluno" class="control-label">Aluno</label>
+            <input asp-for="NomeAluno" class="form-control disabled" readonly />
+            <br />
+
+            <label for="RA" class="control-label">RA</label>
+            <input asp-for="RA" class="form-control disabled" readonly />
+            <br />
+
+            <label for="TituloTarefa" class="control-label">Tarefa</label>
+            <input asp-for="TituloTarefa" class="form-control disabled" readonly />
+            <br />
+
+            <label for="NomeProfessor" class="control-label">Professor</label>
+            <input asp-for="NomeProfessor" class="form-control disabled" readonly />
+            <br />
+
+            <label for="PontuacaoMaxima" class="control-label">Pontuação Máxima</label>
+            <input asp-for="PontuacaoMaxima" class="form-control disabled" readonly />
+            <br />
+
+            <label for="Status" class="control-label">Status (definido automaticamente)</label>
+            <input asp-for="Status" class="form-control disabled" readonly />
+            <br />
+
+            <label for="DataConclusao" class="control-label">Data de Conclusão</label>
+            <input asp-for="DataConclusao" class="form-control" />
+            <span asp-validation-for="DataConclusao" class="text-danger"></span>
+            <br />
+
+            <label for="NotaObtida" class="control-label">Nota Obtida</label>
+            <input asp-for="NotaObtida" class="form-control" />
+            <span asp-validation-for="NotaObtida" class="text-danger"></span>
+            <br />
+
+            <label for="ComentarioEntrega" class="control-label">Comentário</label>
+            <textarea asp-for="ComentarioEntrega" class="form-control" rows="3" maxlength="500"></textarea>
+            <span asp-validation-for="ComentarioEntrega" class="text-danger"></span>
+            <br />
+
+            <input type="submit" value="Salvar dados" class="btn btn-success" />
+            &nbsp;
+            <a href="javascript:history.back()" class="btn btn-info">Voltar</a>
+            <br />
+        </form>
+    </div>
+</div>

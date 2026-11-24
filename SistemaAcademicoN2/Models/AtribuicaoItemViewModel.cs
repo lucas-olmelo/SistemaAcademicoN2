@@ -12,6 +12,7 @@ namespace SistemaAcademicoN2.Models
         public string TituloTarefa { get; set; }
 
         public string DescricaoTarefa { get; set; }
+        public string ComentarioEntrega { get; set; }
 
         public DateTime DataAtribuicao { get; set; }
 

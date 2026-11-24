@@ -174,3 +174,36 @@ function adicionarTodosAlunos() {
 
     selectAluno.selectedIndex = 0;
 }
+
+function aplicaFiltroConsultaAvancada() {
+
+    var vId = document.getElementById('Id').value;
+    var vTitulo = document.getElementById('Titulo').value;
+    var vDescricao = document.getElementById('Descricao').value;
+    var vDataEntrega = document.getElementById('DataEntrega').value;
+    var vPontuacaoMaxima = document.getElementById('PontuacaoMaxima').value;
+    var vCursoID = document.getElementById('CursoID').value;
+    var vProfessorID = document.getElementById('ProfessorID').value;
+
+    $.ajax({
+        url: "/Tarefa/ObtemDadosConsultaAvancada",
+        data: {
+            id: vId,
+            titulo: vTitulo,
+            descricao: vDescricao,
+            dataEntrega: vDataEntrega,
+            pontuacaoMaxima: vPontuacaoMaxima,
+            cursoID: vCursoID,
+            professorID: vProfessorID
+        },
+        success: function (dados) {
+            if (dados.erro != undefined) {
+                alert(dados.msg);
+            }
+            else {
+                document.getElementById('resultadoConsulta').innerHTML = dados;
+            }
+        },
+    });
+
+}

@@ -3,7 +3,10 @@
 -- Banco de Dados: SQL Server
 -- ============================================================================
 
-CREATE DATABASE SistemaAcademicoDB;
+IF DB_ID(N'SistemaAcademicoDB') IS NULL
+BEGIN
+    CREATE DATABASE SistemaAcademicoDB;
+END
 GO
 
 USE SistemaAcademicoDB;
@@ -12,6 +15,8 @@ GO
 -- ============================================================================
 -- 1. TABELA DE PROFESSORES
 -- ============================================================================
+IF OBJECT_ID(N'PROFESSORES', N'U') IS NULL
+BEGIN
 CREATE TABLE PROFESSORES (
     Id INT IDENTITY(1,1) NOT NULL,
     Nome VARCHAR(150) NOT NULL,
@@ -24,12 +29,15 @@ CREATE TABLE PROFESSORES (
     CONSTRAINT PK_Professores PRIMARY KEY (Id),
     CONSTRAINT UQ_Professores_Email UNIQUE (Email)
 );
+END
 GO
 
 -- ============================================================================
 -- 2. TABELA DE CURSOS
 -- Relacionamento: 1 Professor (Coordenador/Responsável) para N Cursos
 -- ============================================================================
+IF OBJECT_ID(N'CURSOS', N'U') IS NULL
+BEGIN
 CREATE TABLE CURSOS (
     Id INT IDENTITY(1,1) NOT NULL,
     ProfessorId INT NOT NULL,
@@ -41,12 +49,15 @@ CREATE TABLE CURSOS (
     CONSTRAINT FK_Cursos_Professores FOREIGN KEY (ProfessorId)
         REFERENCES PROFESSORES(Id)
 );
+END
 GO
 
 -- ============================================================================
 -- 3. TABELA DE ALUNOS
 -- Relacionamento: 1 Curso para N Alunos
 -- ============================================================================
+IF OBJECT_ID(N'ALUNOS', N'U') IS NULL
+BEGIN
 CREATE TABLE ALUNOS (
     Id INT IDENTITY(1,1) NOT NULL,
     CursoId INT NOT NULL,
@@ -62,12 +73,15 @@ CREATE TABLE ALUNOS (
     CONSTRAINT FK_Alunos_Cursos FOREIGN KEY (CursoId)
         REFERENCES CURSOS(Id)
 );
+END
 GO
 
 -- ============================================================================
 -- 4. TABELA DE TAREFAS
 -- Relacionamentos: 1 Professor cria N Tarefas | 1 Curso possui N Tarefas
 -- ============================================================================
+IF OBJECT_ID(N'TAREFAS', N'U') IS NULL
+BEGIN
 CREATE TABLE TAREFAS (
     Id INT IDENTITY(1,1) NOT NULL,
     ProfessorId INT NOT NULL,
@@ -83,12 +97,15 @@ CREATE TABLE TAREFAS (
     CONSTRAINT FK_Tarefas_Cursos FOREIGN KEY (CursoId)
         REFERENCES CURSOS(Id)
 );
+END
 GO
 
 -- ============================================================================
 -- 5. TABELA DE ATRIBUIÇÃO DE TAREFAS (MESTRE-DETALHE)
 -- Relacionamento N:N resolvido entre TAREFAS e ALUNOS
 -- ============================================================================
+IF OBJECT_ID(N'ATRIBUICAO_TAREFA', N'U') IS NULL
+BEGIN
 CREATE TABLE ATRIBUICAO_TAREFA (
     Id INT IDENTITY(1,1) NOT NULL,
     TarefaId INT NOT NULL,
@@ -98,6 +115,7 @@ CREATE TABLE ATRIBUICAO_TAREFA (
     Status VARCHAR(30) NOT NULL DEFAULT 'Pendente', -- Ex: Pendente, Entregue, Corrigida
     NotaObtida DECIMAL(5,2) NULL,
     ObservacaoProfessor VARCHAR(500) NULL,
+    ComentarioEntrega VARCHAR(500) NULL,            -- Comentário do aluno (entrega) ou do professor (correção)
 
     CONSTRAINT PK_AtribuicaoTarefa PRIMARY KEY (Id),
     CONSTRAINT UQ_Atribuicao_Tarefa_Aluno UNIQUE (TarefaId, AlunoId),
@@ -106,39 +124,65 @@ CREATE TABLE ATRIBUICAO_TAREFA (
     CONSTRAINT FK_Atribuicao_Alunos FOREIGN KEY (AlunoId)
         REFERENCES ALUNOS(Id) ON DELETE CASCADE
 );
+END
+GO
+
+-- ============================================================================
+-- COLUNA ComentarioEntrega (para bancos criados antes dela existir:
+-- o CREATE TABLE acima é pulado quando a tabela já existe)
+-- ============================================================================
+IF COL_LENGTH(N'ATRIBUICAO_TAREFA', N'ComentarioEntrega') IS NULL
+BEGIN
+    ALTER TABLE ATRIBUICAO_TAREFA ADD ComentarioEntrega VARCHAR(500) NULL;
+END
 GO
 
 -- ============================================================================
 -- DADOS INICIAIS (SEED) PARA TESTES E PRIMEIRO ACESSO
 -- ============================================================================
+IF NOT EXISTS (SELECT 1 FROM PROFESSORES)
+BEGIN
 INSERT INTO PROFESSORES (Nome, Email, Senha, Titulacao, Departamento)
 VALUES 
 ('Eduardo R. Marcelino', 'eduardo@cefsa.edu.br', '123456', 'Mestre', 'Engenharia de Computação'),
 ('Ana Paula Silva', 'ana.silva@cefsa.edu.br', '123456', 'Doutora', 'Sistemas de Informação');
+END
 GO
 
+IF NOT EXISTS (SELECT 1 FROM CURSOS)
+BEGIN
 INSERT INTO CURSOS (ProfessorId, Nome, Periodo, CargaHoraria)
 VALUES 
 (1, 'Engenharia de Computação', 'Noturno', 4000),
 (2, 'Análise e Desenvolvimento de Sistemas', 'Noturno', 2400);
+END
 GO
 
+IF NOT EXISTS (SELECT 1 FROM ALUNOS)
+BEGIN
 INSERT INTO ALUNOS (CursoId, RA, Nome, Email, Senha)
 VALUES 
 (1, '082220001', 'Lucas Oliveira de Melo', 'lucas.melo@aluno.cefsa.edu.br', '123456'),
 (1, '082220002', 'Mariana Costa', 'mariana.costa@aluno.cefsa.edu.br', '123456'),
 (2, '082220003', 'Carlos Henrique Souza', 'carlos.souza@aluno.cefsa.edu.br', '123456');
+END
 GO
 
+IF NOT EXISTS (SELECT 1 FROM TAREFAS)
+BEGIN
 INSERT INTO TAREFAS (ProfessorId, CursoId, Titulo, Descricao, DataEntrega, PontuacaoMaxima)
 VALUES 
 (1, 1, 'Trabalho N2 - Sistema Web MVC', 'Desenvolvimento de aplicação completa em ASP.NET Core MVC com SQL Server.', '2026-11-30 23:59:00', 10.00);
+END
 GO
 
+IF NOT EXISTS (SELECT 1 FROM ATRIBUICAO_TAREFA)
+BEGIN
 INSERT INTO ATRIBUICAO_TAREFA (TarefaId, AlunoId, Status, NotaObtida, ObservacaoProfessor)
 VALUES 
 (1, 1, 'Entregue', NULL, 'Aguardando correção'),
 (1, 2, 'Pendente', NULL, NULL);
+END
 GO
 
 
@@ -438,7 +482,7 @@ GO
 -- ============================================================================
 -- STORED PROCEDURES ATRIBUIÇÃO DE TAREFAS
 -- ============================================================================
-CREATE PROCEDURE spInclui_AtribuicaoTarefa
+CREATE OR ALTER PROCEDURE spInclui_AtribuicaoTarefa
 (
     @TarefaId INT,
     @AlunoId INT,
@@ -454,32 +498,75 @@ GO
 
 CREATE OR ALTER PROCEDURE spListagem_AtribuicoesPorAluno
 (
-    @alunoId INT,
-    @ordem VARCHAR(50)
+    @alunoId INT,                       -- 0 = TODOS os alunos (consulta avançada)
+    @ordem VARCHAR(50) = '1',
+    -- Filtros opcionais da consulta avançada (vazio/0/NULL = não filtra)
+    @id INT = 0,                        -- Id da atribuição
+    @titulo VARCHAR(150) = '',          -- parte do título da tarefa
+    @descricao VARCHAR(MAX) = '',       -- parte da descrição da tarefa
+    @dataEntrega DATETIME = NULL,       -- dia de entrega da tarefa (1753-01-01 = sem filtro)
+    @pontuacaoMaxima DECIMAL(5,2) = NULL,
+    @cursoId INT = 0,                   -- curso da tarefa
+    @professorId INT = 0                -- professor da tarefa
 )
 AS BEGIN
-    SELECT ATRIBUICAO_TAREFA.*, TAREFAS.Titulo, TAREFAS.Descricao, TAREFAS.DataEntrega, TAREFAS.PontuacaoMaxima, PROFESSORES.Nome AS 'NomeProfessor'
+    SELECT ATRIBUICAO_TAREFA.*,
+           ALUNOS.Nome AS 'NomeAluno',
+           ALUNOS.RA AS 'RA',
+           TAREFAS.Titulo, TAREFAS.Descricao, TAREFAS.DataEntrega, TAREFAS.PontuacaoMaxima,
+           PROFESSORES.Nome AS 'NomeProfessor'
     FROM ATRIBUICAO_TAREFA
     INNER JOIN TAREFAS ON ATRIBUICAO_TAREFA.TarefaId = TAREFAS.Id
+    INNER JOIN ALUNOS ON ATRIBUICAO_TAREFA.AlunoId = ALUNOS.Id
     INNER JOIN PROFESSORES ON TAREFAS.ProfessorId = PROFESSORES.Id
-    WHERE ATRIBUICAO_TAREFA.AlunoId = @alunoId
+    WHERE (@alunoId = 0 OR ATRIBUICAO_TAREFA.AlunoId = @alunoId)
+      AND (@id = 0 OR ATRIBUICAO_TAREFA.Id = @id)
+      AND TAREFAS.Titulo LIKE '%' + ISNULL(@titulo, '') + '%'
+      AND TAREFAS.Descricao LIKE '%' + ISNULL(@descricao, '') + '%'
+      AND (@dataEntrega IS NULL OR @dataEntrega <= '1753-01-01'
+           OR CAST(TAREFAS.DataEntrega AS DATE) = CAST(@dataEntrega AS DATE))
+      AND (@pontuacaoMaxima IS NULL OR TAREFAS.PontuacaoMaxima = @pontuacaoMaxima)
+      AND (@cursoId = 0 OR TAREFAS.CursoId = @cursoId)
+      AND (@professorId = 0 OR TAREFAS.ProfessorId = @professorId)
     ORDER BY 1
 END
 GO
 
-CREATE PROCEDURE spEntrega_AtribuicaoTarefa
+CREATE OR ALTER PROCEDURE spEntrega_AtribuicaoTarefa
 (
     @Id INT,
     @DataConclusao DATETIME,
     @Status VARCHAR(30),
-    @ObservacaoProfessor VARCHAR(255)
+    @ObservacaoProfessor VARCHAR(255),
+    @ComentarioEntrega VARCHAR(500) = NULL   -- comentário opcional do aluno ao entregar
 )
 AS
 BEGIN
     UPDATE ATRIBUICAO_TAREFA
     SET DataConclusao = @DataConclusao,
         Status = @Status,
-        ObservacaoProfessor = @ObservacaoProfessor
+        ObservacaoProfessor = @ObservacaoProfessor,
+        ComentarioEntrega = @ComentarioEntrega
+    WHERE Id = @Id;
+END
+GO
+
+-- Edição feita pelo professor na consulta avançada (nome exigido pelo PadraoDAO.Update: "spUpdate_" + tabela)
+CREATE OR ALTER PROCEDURE spUpdate_Atribuicao_Tarefa
+(
+    @Id INT,
+    @DataConclusao DATETIME,
+    @NotaObtida DECIMAL(5,2),
+    @ComentarioEntrega VARCHAR(500),
+    @Status VARCHAR(30)
+)
+AS
+BEGIN
+    UPDATE ATRIBUICAO_TAREFA
+    SET DataConclusao = @DataConclusao,
+        NotaObtida = @NotaObtida,
+        ComentarioEntrega = @ComentarioEntrega,
+        Status = @Status
     WHERE Id = @Id;
 END
 GO

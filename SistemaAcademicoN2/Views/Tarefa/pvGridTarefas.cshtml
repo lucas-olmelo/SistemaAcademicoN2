@@ -1,25 +1,37 @@
-﻿@model List<TarefaViewModel>
+﻿@model List<AtribuicaoItemViewModel>
 
 <table class="table table-striped">
     <tr>
+        <th>Ações</th>
         <th>ID</th>
-        <th>Título</th>
-        <th>Descrição</th>
+        <th>Aluno</th>
+        <th>RA</th>
+        <th>Tarefa</th>
+        <th>Data de Atribuição</th>
+        <th>Data de Conclusão</th>
         <th>Data de Entrega</th>
-        <th>Pontuação Máxima</th>
-        <th>Curso</th>
+        <th>Nota Obtida</th>
+        <th>Status</th>
+        <th>Comentário</th>
         <th>Professor</th>
     </tr>
-    @foreach (var tarefa in Model)
+    @foreach (var atribuicao in Model)
     {
         <tr>
-            <td>@tarefa.Id</td>
-            <td>@tarefa.Titulo</td>
-            <td>@tarefa.Descricao</td>
-            <td>@tarefa.DataEntrega.ToShortDateString()</td>
-            <td>@tarefa.PontuacaoMaxima</td>
-            <td>@tarefa.CursoID</td>
-            <td>@tarefa.ProfessorID - @tarefa.NomeProfessor</td>
+            <td>
+                <a href="/Atribuicao/Edit?id=@atribuicao.Id" class="btn btn-warning">Editar</a>
+            </td>
+            <td>@atribuicao.Id</td>
+            <td>@atribuicao.NomeAluno</td>
+            <td>@atribuicao.RA</td>
+            <td>@atribuicao.TituloTarefa</td>
+            <td>@atribuicao.DataAtribuicao.ToShortDateString()</td>
+            <td>@(atribuicao.DataConclusao?.ToShortDateString())</td>
+            <td>@(atribuicao.DataEntrega?.ToShortDateString())</td>
+            <td>@atribuicao.NotaObtida</td>
+            <td>@atribuicao.Status</td>
+            <td>@atribuicao.ComentarioEntrega</td>
+            <td>@atribuicao.NomeProfessor</td>
         </tr>
     }
 </table>

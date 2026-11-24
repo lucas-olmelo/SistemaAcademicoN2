@@ -1,7 +1,7 @@
 ﻿@model List<AtribuicaoItemViewModel>
 @{
     ViewData["Title"] = "Lista de Tarefas";
-    Layout = "~/Views/Shared/_Layout.cshtml"; 
+    Layout = "~/Views/Shared/_Layout.cshtml";
     String titulo = "Listagem de Tarefas";
 }
 <div class="d-flex justify-content-between align-items-center w-100 me-3">
@@ -9,23 +9,23 @@
     <p class="display-6">@ViewBag.Curso</p>
 </div>
 
-<br/>
+<br />
 
 <h2>@titulo</h2>
 <br />
 
 <div class="accordion" id="accordionTarefas">
-    @foreach (var tarefa in Model) 
+    @foreach (var tarefa in Model)
     {
         string headingId = $"heading-{tarefa.Id}";
         string collapseId = $"collapse-{tarefa.Id}";
 
         <div class="accordion-item">
             <h2 class="accordion-header" id="@headingId">
-                <button class="accordion-button collapsed" type="button" 
-                        data-bs-toggle="collapse" 
-                        data-bs-target="#@collapseId" 
-                        aria-expanded="false" 
+                <button class="accordion-button collapsed" type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#@collapseId"
+                        aria-expanded="false"
                         aria-controls="@collapseId">
                     <div class="d-flex justify-content-between align-items-center w-100 me-3">
                         <span>@tarefa.TituloTarefa</span>
@@ -45,39 +45,50 @@
                     </div>
                 </button>
             </h2>
-            <div id="@collapseId" class="accordion-collapse collapse" 
-                aria-labelledby="@headingId" 
-                data-bs-parent="#accordionTarefas">
+            <div id="@collapseId" class="accordion-collapse collapse"
+                 aria-labelledby="@headingId"
+                 data-bs-parent="#accordionTarefas">
                 <div class="accordion-body">
                     @tarefa.DescricaoTarefa
-                    <br/><br/>
+                    <br /><br />
                     <div class="d-flex justify-content-between align-items-center w-100 me-3">
                         <div>
                             <strong>Nota: </strong>
                             @if (tarefa.NotaObtida.HasValue)
                             {
-                                @tarefa.NotaObtida 
-                            } else {
+                                @tarefa.NotaObtida
+                            }
+                            else
+                            {
                                 <span class="text-muted">--</span>
                             }
                             / @tarefa.PontuacaoMaxima
-                            <br/>
+                            <br />
                             <strong>Professor: </strong>@tarefa.NomeProfessor
-                            <br/>
+                            <br />
                             <strong>Data de entrega: </strong>@tarefa.DataEntrega
-                            <br/>
+                            <br />
                             @if (tarefa.Status == "Entregue")
                             {
                                 <span class="text-muted">Tarefa enviada em @tarefa.DataConclusao. Aguardando avaliação do professor.</span>
-                            } else if (tarefa.Status == "Avaliada")
+                            }
+                            else if (tarefa.Status == "Avaliada")
                             {
                                 <span class="text-success">Tarefa avaliada.</span>
+                            }
+                            @if (!string.IsNullOrEmpty(tarefa.ComentarioEntrega))
+                            {
+                                <br />
+                                <strong>Comentário: </strong>
+                                @tarefa.ComentarioEntrega
                             }
                         </div>
                         @if (tarefa.Status == "Pendente")
                         {
                             <form id="form-entrega-@tarefa.Id" asp-controller="Home" asp-action="ConcluirTarefa" method="post">
                                 <input type="hidden" name="id" value="@tarefa.Id" />
+                                <textarea name="comentarioEntrega" class="form-control form-control-sm mb-2" rows="2"
+                                          maxlength="500" placeholder="Comentário (opcional)"></textarea>
                                 <button type="button" class="btn btn-success btn-sm" onclick="entregarTarefa(@tarefa.Id)">
                                     Marcar como concluído
                                 </button>
@@ -123,8 +134,7 @@
 }
 
 <script>
-    function entregarTarefa(id)
-    {
+    function entregarTarefa(id) {
         Swal.fire({
             title: 'Confirma a entrega?',
             text: "Essa ação não poderá ser desfeita!",

@@ -30,12 +30,75 @@ namespace SistemaAcademicoN2.DAO
             return lista;
         }
 
+        // ====================================================================
+        // CONSULTA AVANÇADA DE ATRIBUIÇÕES
+        // Chama a MESMA procedure da tela do aluno (spListagem_AtribuicoesPorAluno),
+        // mas com @alunoId = 0, que significa "todos os alunos", e enviando os
+        // filtros opcionais. Os filtros vazios/zerados são ignorados pela procedure.
+        // ====================================================================
+        public List<AtribuicaoItemViewModel> ConsultaAvancadaAtribuicoes(int id, string titulo, string descricao,
+            DateTime dataEntrega, decimal? pontuacaoMaxima, int cursoID, int professorID)
+        {
+            // Atenção: new SqlParameter("alunoId", 0) escolheria o construtor (string, SqlDbType),
+            // pois o literal 0 converte para enum. Por isso o valor vai em uma variável.
+            int todosOsAlunos = 0;
+
+            SqlParameter[] p = {
+                new SqlParameter("alunoId", todosOsAlunos),
+                new SqlParameter("ordem", "1"),
+                new SqlParameter("id", id),
+                new SqlParameter("titulo", titulo),
+                new SqlParameter("descricao", descricao),
+                new SqlParameter("dataEntrega", dataEntrega),
+                new SqlParameter("pontuacaoMaxima", (object)pontuacaoMaxima ?? DBNull.Value),
+                new SqlParameter("cursoID", cursoID),
+                new SqlParameter("professorID", professorID)
+            };
+
+            var tabela = HelperDAO.ExecutaProcSelect(NomeSpListagem, p);
+            var lista = new List<AtribuicaoItemViewModel>();
+            foreach (DataRow dr in tabela.Rows)
+                lista.Add(MontaModel(dr));
+
+            return lista;
+        }
+
+        // ====================================================================
+        // EDIÇÃO DE UMA ATRIBUIÇÃO
+        // ====================================================================
+
+        // O Consulta herdado do PadraoDAO usa a spConsulta (SELECT * da tabela), que NÃO traz
+        // título da tarefa, aluno, professor etc. Por isso reaproveitamos a listagem com JOINs,
+        // filtrando pelo @id da atribuição (alunoId = 0 significa "qualquer aluno").
+        public override AtribuicaoItemViewModel Consulta(int id)
+        {
+            // Id <= 0 não pode chegar na procedure: 0 significa "sem filtro" e traria a 1ª linha.
+            if (id <= 0)
+                return null;
+
+            int todosOsAlunos = 0;
+            SqlParameter[] p = {
+                new SqlParameter("alunoId", todosOsAlunos),
+                new SqlParameter("ordem", "1"),
+                new SqlParameter("id", id)
+            };
+
+            var tabela = HelperDAO.ExecutaProcSelect(NomeSpListagem, p);
+            if (tabela.Rows.Count == 0)
+                return null;
+            return MontaModel(tabela.Rows[0]);
+        }
+
+        // Parâmetros do spUpdate_Atribuicao_Tarefa (chamada pelo Update herdado do PadraoDAO).
+        // Só os campos "voláteis" são gravados: conclusão, nota, comentário e status.
         protected override SqlParameter[] CriaParametros(AtribuicaoItemViewModel model, bool incluirId = false)
         {
-            SqlParameter[] parametros = new SqlParameter[3];
+            SqlParameter[] parametros = new SqlParameter[5];
             parametros[0] = new SqlParameter("Id", model.Id);
-            parametros[1] = new SqlParameter("TarefaId", model.TarefaId);
-            parametros[2] = new SqlParameter("DataAtribuicao", model.DataAtribuicao);
+            parametros[1] = new SqlParameter("DataConclusao", (object)model.DataConclusao ?? DBNull.Value);
+            parametros[2] = new SqlParameter("NotaObtida", (object)model.NotaObtida ?? DBNull.Value);
+            parametros[3] = new SqlParameter("ComentarioEntrega", (object)model.ComentarioEntrega ?? DBNull.Value);
+            parametros[4] = new SqlParameter("Status", (object)model.Status ?? DBNull.Value);
             return parametros;
         }
 
@@ -54,6 +117,7 @@ namespace SistemaAcademicoN2.DAO
             AtribuicaoItemViewModel item = new AtribuicaoItemViewModel()
             {
                 Id = Convert.ToInt32(registro["Id"]),
+                TarefaId = Convert.ToInt32(registro["TarefaId"]),
                 AlunoId = Convert.ToInt32(registro["AlunoId"]),
                 DataAtribuicao = Convert.ToDateTime(registro["DataAtribuicao"]),
                 Status = registro["Status"].ToString(),
@@ -65,6 +129,17 @@ namespace SistemaAcademicoN2.DAO
                 PontuacaoMaxima = registro["PontuacaoMaxima"] != DBNull.Value ? Convert.ToDecimal(registro["PontuacaoMaxima"]) : 0,
                 NomeProfessor = registro["NomeProfessor"] != DBNull.Value ? registro["NomeProfessor"].ToString() : string.Empty
             };
+
+            // Colunas que só existem a partir da versão nova da procedure (aluno + RA).
+            // O Contains evita erro caso alguma outra consulta não as traga.
+            if (registro.Table.Columns.Contains("NomeAluno") && registro["NomeAluno"] != DBNull.Value)
+                item.NomeAluno = registro["NomeAluno"].ToString();
+
+            if (registro.Table.Columns.Contains("RA") && registro["RA"] != DBNull.Value)
+                item.RA = registro["RA"].ToString();
+
+            if (registro.Table.Columns.Contains("ComentarioEntrega") && registro["ComentarioEntrega"] != DBNull.Value)
+                item.ComentarioEntrega = registro["ComentarioEntrega"].ToString();
 
             return item;
         }
@@ -78,14 +153,15 @@ namespace SistemaAcademicoN2.DAO
             }
         }
 
-        public void RegistrarEntregaAluno(int atribuicaoId)
+        public void RegistrarEntregaAluno(int atribuicaoId, string comentarioEntrega = null)
         {
             SqlParameter[] parametros = new SqlParameter[]
             {
                 new SqlParameter("Id", atribuicaoId),
                 new SqlParameter("DataConclusao", DateTime.Now),
                 new SqlParameter("Status", "Entregue"),
-                new SqlParameter("ObservacaoProfessor", "Aguardando correção")
+                new SqlParameter("ObservacaoProfessor", "Aguardando correção"),
+                new SqlParameter("ComentarioEntrega", (object)comentarioEntrega ?? DBNull.Value)
             };
 
             HelperDAO.ExecutaProc("spEntrega_AtribuicaoTarefa", parametros);

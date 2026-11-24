@@ -81,7 +81,7 @@ namespace SistemaAcademicoN2.Controllers
         {
             try
             {
-                TarefaDAO dao = new TarefaDAO();
+                AtribuicaoDAO dao = new AtribuicaoDAO();
 
                 if (string.IsNullOrEmpty(titulo))
                     titulo = "";
@@ -92,7 +92,7 @@ namespace SistemaAcademicoN2.Controllers
                 if (dataEntrega.Date == Convert.ToDateTime("01/01/0001"))
                     dataEntrega = SqlDateTime.MinValue.Value;
 
-                var lista = dao.ConsultaAvancadaTarefas(id, titulo, descricao, dataEntrega, pontuacaoMaxima, cursoID, professorID);
+                var lista = dao.ConsultaAvancadaAtribuicoes(id, titulo, descricao, dataEntrega, pontuacaoMaxima, cursoID, professorID);
                 return PartialView("pvGridTarefas", lista);
             }
             catch (Exception erro)
