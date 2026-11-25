@@ -13,7 +13,7 @@ namespace SistemaAcademicoN2.DAO
 
         protected override void SetNomeSpListagem()
         {
-            NomeSpListagem = "spListagem_AtribuicoesPorAluno";
+            NomeSpListagem = "spListagem_ATRIBUICAO_TAREFA";
         }
 
         public List<AtribuicaoItemViewModel> Listagem(int id)
@@ -23,7 +23,7 @@ namespace SistemaAcademicoN2.DAO
                 new SqlParameter("alunoId", id),
                 new SqlParameter("Ordem", "1") // 1 é o primeiro campo da tabela
             };
-            var tabela = HelperDAO.ExecutaProcSelect(NomeSpListagem, p);
+            var tabela = HelperDAO.ExecutaProcSelect("spListagem_AtribuicoesPorAluno", p);
             List<AtribuicaoItemViewModel> lista = new List<AtribuicaoItemViewModel>();
             foreach (DataRow registro in tabela.Rows)
                 lista.Add(MontaModel(registro));

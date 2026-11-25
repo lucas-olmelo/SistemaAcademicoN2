@@ -18,6 +18,17 @@
   </li>
 </ul>
 
+@* <div class="card shadow-sm mt-4">
+    <div class="card-header bg-light">
+        <h5 class="mb-0">Consulta de Atribuições</h5>
+    </div>
+    <div class="card-body p-0" id="containerTabelaConsulta">
+        <partial name="~/Views/Tarefa/ConsultaAvancada.cshtml" model="ViewBag.ListaAtribuicoes as List<AtribuicaoItemViewModel>" />
+    </div>
+</div> *@
+
+<partial name="~/Views/Tarefa/ConsultaAvancada.cshtml" model="ViewBag.ListaAtribuicoes as List<AtribuicaoItemViewModel>" />
+
 <br/>
 <form asp-controller="Home" asp-action="SalvarAtribuicao" method="post">
     <!-- CARD 1: Dados da Atribuição -->
