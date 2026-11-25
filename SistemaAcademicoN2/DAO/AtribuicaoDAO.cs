@@ -33,18 +33,15 @@ namespace SistemaAcademicoN2.DAO
         // ====================================================================
         // CONSULTA AVANÇADA DE ATRIBUIÇÕES
         // Chama a MESMA procedure da tela do aluno (spListagem_AtribuicoesPorAluno),
-        // mas com @alunoId = 0, que significa "todos os alunos", e enviando os
-        // filtros opcionais. Os filtros vazios/zerados são ignorados pela procedure.
+        // enviando os filtros opcionais. Os filtros vazios/zerados são ignorados pela procedure.
+        //   alunoId = 0 (padrão) -> TODOS os alunos (consulta do professor)
+        //   alunoId > 0          -> só as atribuições daquele aluno (consulta de entregas do aluno)
         // ====================================================================
         public List<AtribuicaoItemViewModel> ConsultaAvancadaAtribuicoes(int id, string titulo, string descricao,
-            DateTime dataEntrega, decimal? pontuacaoMaxima, int cursoID, int professorID)
+            DateTime dataEntrega, decimal? pontuacaoMaxima, int cursoID, int professorID, int alunoId = 0)
         {
-            // Atenção: new SqlParameter("alunoId", 0) escolheria o construtor (string, SqlDbType),
-            // pois o literal 0 converte para enum. Por isso o valor vai em uma variável.
-            int todosOsAlunos = 0;
-
             SqlParameter[] p = {
-                new SqlParameter("alunoId", todosOsAlunos),
+                new SqlParameter("alunoId", alunoId),
                 new SqlParameter("ordem", "1"),
                 new SqlParameter("id", id),
                 new SqlParameter("titulo", titulo),

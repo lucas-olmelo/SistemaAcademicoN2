@@ -62,11 +62,8 @@ namespace SistemaAcademicoN2.Controllers
         {
             try
             {
-                PreparaComboCursos();
-                PreparaComboProfessores();
-
-                ViewBag.Cursos.Insert(0, new SelectListItem("TODOS", "0"));
-                ViewBag.Professores.Insert(0, new SelectListItem("TODOS", "0"));
+                // Combos + URL do AJAX (agora no PadraoController, compartilhado com a consulta do aluno)
+                PreparaCombosConsultaAvancada("/Tarefa/ObtemDadosConsultaAvancada");
 
                 return View("ConsultaAvancada");
             }
@@ -76,8 +73,8 @@ namespace SistemaAcademicoN2.Controllers
             }
         }
 
-        public IActionResult ObtemDadosConsultaAvancada(int id,string titulo,string descricao,DateTime dataEntrega,
-                                                        decimal? pontuacaoMaxima,int cursoID,int professorID)
+        public IActionResult ObtemDadosConsultaAvancada(int id, string titulo, string descricao, DateTime dataEntrega,
+                                                        decimal? pontuacaoMaxima, int cursoID, int professorID)
         {
             try
             {
@@ -99,30 +96,6 @@ namespace SistemaAcademicoN2.Controllers
             {
                 return Json(new { erro = true, msg = erro.Message });
             }
-        }
-
-        private void PreparaComboCursos()
-        {
-            CursoDAO dao = new CursoDAO();
-            var lista = dao.Listagem();
-
-            List<SelectListItem> listaRetorno = new List<SelectListItem>();
-            foreach (var curso in lista)
-                listaRetorno.Add(new SelectListItem(curso.Nome, curso.Id.ToString())); // Ajuste "curso.Nome" caso a propriedade na CursoViewModel se chame Descricao ou Titulo
-
-            ViewBag.Cursos = listaRetorno;
-        }
-
-        private void PreparaComboProfessores()
-        {
-            ProfessorDAO dao = new ProfessorDAO();
-            var lista = dao.Listagem();
-
-            List<SelectListItem> listaRetorno = new List<SelectListItem>();
-            foreach (var prof in lista)
-                listaRetorno.Add(new SelectListItem(prof.Nome, prof.Id.ToString()));
-
-            ViewBag.Professores = listaRetorno;
         }
     }
 }

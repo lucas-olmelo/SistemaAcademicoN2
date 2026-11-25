@@ -1,9 +1,12 @@
 ﻿@model AtribuicaoItemViewModel
 @{
-    ViewData["Title"] = "Edição de Atribuição";
+    // ViewBag.SomenteLeitura = true é usado pela tela do aluno (Home/DetalheNota)
+    bool somenteLeitura = ViewBag.SomenteLeitura == true;
+    string tituloPagina = somenteLeitura ? "Detalhe da Entrega" : "Edição de Atribuição";
+    ViewData["Title"] = tituloPagina;
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
-<h2>Edição de Atribuição</h2>
+<h2>@tituloPagina</h2>
 
 <div class="row">
     <div class="col-md-8">
@@ -40,22 +43,25 @@
             <br />
 
             <label for="DataConclusao" class="control-label">Data de Conclusão</label>
-            <input asp-for="DataConclusao" class="form-control" />
+            <input asp-for="DataConclusao" class="form-control" readonly="@somenteLeitura" />
             <span asp-validation-for="DataConclusao" class="text-danger"></span>
             <br />
 
             <label for="NotaObtida" class="control-label">Nota Obtida</label>
-            <input asp-for="NotaObtida" class="form-control" />
+            <input asp-for="NotaObtida" class="form-control" readonly="@somenteLeitura" />
             <span asp-validation-for="NotaObtida" class="text-danger"></span>
             <br />
 
             <label for="ComentarioEntrega" class="control-label">Comentário</label>
-            <textarea asp-for="ComentarioEntrega" class="form-control" rows="3" maxlength="500"></textarea>
+            <textarea asp-for="ComentarioEntrega" class="form-control" rows="3" maxlength="500" readonly="@somenteLeitura"></textarea>
             <span asp-validation-for="ComentarioEntrega" class="text-danger"></span>
             <br />
 
-            <input type="submit" value="Salvar dados" class="btn btn-success" />
-            &nbsp;
+            @if (!somenteLeitura)
+            {
+                <input type="submit" value="Salvar dados" class="btn btn-success" />
+                <text>&nbsp;</text>
+            }
             <a href="javascript:history.back()" class="btn btn-info">Voltar</a>
             <br />
         </form>

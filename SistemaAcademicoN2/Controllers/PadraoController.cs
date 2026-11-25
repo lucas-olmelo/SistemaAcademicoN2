@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using SistemaAcademicoN2.DAO;
 namespace SistemaAcademicoN2.Controllers
 {
     public class PadraoController : Controller
@@ -18,7 +20,9 @@ namespace SistemaAcademicoN2.Controllers
                 ApenasProfessor = false;
             }
 
-            if (controller == "Home" && (action == "Aluno" || action == "ConcluirTarefa"))
+            // Ações que o aluno também pode acessar (as demais são só do professor)
+            if (controller == "Home" && (action == "Aluno" || action == "ConcluirTarefa"
+                || action == "ConsultaNotas" || action == "ObtemDadosConsultaNotas" || action == "DetalheNota"))
             {
                 ApenasProfessor = false;
             }
@@ -53,6 +57,24 @@ namespace SistemaAcademicoN2.Controllers
 
             base.OnActionExecuting(context);
         }
+
+        // Prepara a tela ConsultaAvancada.cshtml, que é usada por professor (Tarefa) e aluno (Home):
+        // combos de Curso e Professor (com a opção "TODOS") e a URL que o AJAX do site.js vai chamar.
+        protected void PreparaCombosConsultaAvancada(string urlConsulta)
+        {
+            List<SelectListItem> cursos = new List<SelectListItem> { new SelectListItem("TODOS", "0") };
+            foreach (var curso in new CursoDAO().Listagem())
+                cursos.Add(new SelectListItem(curso.Nome, curso.Id.ToString()));
+
+            List<SelectListItem> professores = new List<SelectListItem> { new SelectListItem("TODOS", "0") };
+            foreach (var prof in new ProfessorDAO().Listagem())
+                professores.Add(new SelectListItem(prof.Nome, prof.Id.ToString()));
+
+            ViewBag.Cursos = cursos;
+            ViewBag.Professores = professores;
+            ViewBag.UrlConsulta = urlConsulta;
+        }
+
         public static Boolean VerificaUserLogado(ISession session)
         {
             string logado = session.GetString("Logado");

@@ -1,0 +1,36 @@
+﻿@model List<AtribuicaoItemViewModel>
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">Nenhuma entrega avaliada encontrada.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <tr>
+            <th>Ações</th>
+            <th>Tarefa</th>
+            <th>Professor</th>
+            <th>Data de Entrega</th>
+            <th>Data de Conclusão</th>
+            <th>Status</th>
+            <th>Nota</th>
+            <th>Comentário</th>
+        </tr>
+        @foreach (var entrega in Model)
+        {
+            <tr>
+                <td>
+                    <a href="/Home/DetalheNota?id=@entrega.Id" class="btn btn-info">Ver</a>
+                </td>
+                <td>@entrega.TituloTarefa</td>
+                <td>@entrega.NomeProfessor</td>
+                <td>@(entrega.DataEntrega?.ToShortDateString())</td>
+                <td>@(entrega.DataConclusao?.ToShortDateString())</td>
+                <td>@entrega.Status</td>
+                <td>@entrega.NotaObtida / @entrega.PontuacaoMaxima</td>
+                <td>@entrega.ComentarioEntrega</td>
+            </tr>
+        }
+    </table>
+}
