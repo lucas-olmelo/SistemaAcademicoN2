@@ -1,33 +1,145 @@
 html {
-  font-size: 14px;
+    font-size: 14px;
+    position: relative;
+    min-height: 100%;
 }
 
 @media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
+    html {
+        font-size: 16px;
+    }
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+/* 1. Fundo geral da aplicação e cor padrão de texto */
+html, body {
+    background-color: rgb(226, 232, 240) !important;
+    color: rgb(11, 57, 117) !important;
+    min-height: 100vh;
 }
 
 body {
-  margin-bottom: 60px;
+    margin-bottom: 60px;
 }
+
+/* 2. Botões do topo de Views/Home/Professor (mantidos em rgb(7, 34, 70)) */
+.btn-home-professor {
+    background-color: rgb(7, 34, 70) !important;
+    border-color: rgb(7, 34, 70) !important;
+    color: #ffffff !important;
+    font-size: 1.2rem;
+    font-weight: 500;
+    padding: 14px 32px;
+    min-width: 190px;
+    border-radius: 8px;
+    transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+    .btn-home-professor:hover,
+    .btn-home-professor:focus {
+        background-color: rgb(15, 58, 115) !important;
+        border-color: rgb(15, 58, 115) !important;
+        color: #ffffff !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(7, 34, 70, 0.25);
+    }
+
+/* 3. Padronização de todos os Cards e blocos visuais */
+.card,
+.painel-grafico-neutro {
+    background-color: rgb(241, 245, 249) !important;
+    border: 2px solid rgb(15, 79, 163) !important;
+    color: rgb(11, 57, 117) !important;
+    border-radius: 8px;
+}
+
+.card-header,
+.card-footer {
+    background-color: rgb(226, 232, 240) !important;
+    border-color: rgb(15, 79, 163) !important;
+    color: rgb(11, 57, 117) !important;
+}
+
+    .card-header h5,
+    .card-header h6,
+    .card-body h5,
+    .card-body h6,
+    .card-body label,
+    .card-body p,
+    .card-body strong,
+    .painel-grafico-neutro h6,
+    .painel-grafico-neutro p,
+    .painel-grafico-neutro strong {
+        color: rgb(11, 57, 117) !important;
+    }
+
+/* Bloco interno do Resumo Geral ao lado do gráfico */
+.painel-grafico-neutro .rounded {
+    background-color: rgb(226, 232, 240) !important;
+    border: 1px solid rgb(15, 79, 163) !important;
+    color: rgb(11, 57, 117) !important;
+}
+
+/* 4. Padronização de todas as Tabelas (dentro ou fora de Cards) */
+.table-responsive {
+    background-color: rgb(241, 245, 249) !important;
+}
+
+.table {
+    background-color: rgb(241, 245, 249) !important;
+    color: rgb(11, 57, 117) !important;
+    --bs-table-bg: rgb(241, 245, 249);
+    --bs-table-color: rgb(11, 57, 117);
+    --bs-table-hover-bg: rgb(226, 232, 240);
+    --bs-table-hover-color: rgb(7, 34, 70);
+    border-color: rgb(15, 79, 163) !important;
+}
+
+    .table thead th {
+        background-color: rgb(226, 232, 240) !important;
+        color: rgb(11, 57, 117) !important;
+        border-bottom: 2px solid rgb(15, 79, 163) !important;
+    }
+
+    .table td,
+    .table th {
+        border-color: rgba(15, 79, 163, 0.35) !important;
+        color: rgb(11, 57, 117) !important;
+    }
+
+/* 5. Campos de formulário e foco */
+.form-control,
+.form-select {
+    background-color: #ffffff !important;
+    border: 1px solid rgb(15, 79, 163) !important;
+    color: rgb(11, 57, 117) !important;
+}
+
+    .btn:focus,
+    .btn:active:focus,
+    .btn-link.nav-link:focus,
+    .form-control:focus,
+    .form-check-input:focus {
+        box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+    }
+
+/* 6. Fieldset e Linhas separadoras entre blocos */
 fieldset {
     margin: 20px;
-    padding: 0 10px 10px;
-    border: 1px solid #666;
+    padding: 10px;
+    border: 2px solid rgb(15, 79, 163);
     border-radius: 8px;
-    padding-top: 10px;
+    background-color: rgb(241, 245, 249);
 }
 
 legend {
     padding: 2px 4px;
-} 
+    color: rgb(11, 57, 117);
+}
+
+hr,
+.separador-bloco {
+    border: 0;
+    border-top: 3px solid rgb(15, 79, 163) !important;
+    opacity: 1 !important;
+    margin: 1.5rem 0;
+}

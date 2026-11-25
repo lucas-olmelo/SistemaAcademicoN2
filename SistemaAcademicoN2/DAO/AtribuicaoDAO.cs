@@ -1,6 +1,7 @@
 ﻿using SistemaAcademicoN2.Models;
 using System.Data;
 using System.Data.SqlClient;
+using System.Data.SqlTypes;
 
 namespace SistemaAcademicoN2.DAO
 {
@@ -33,18 +34,15 @@ namespace SistemaAcademicoN2.DAO
         // ====================================================================
         // CONSULTA AVANÇADA DE ATRIBUIÇÕES
         // Chama a MESMA procedure da tela do aluno (spListagem_AtribuicoesPorAluno),
-        // mas com @alunoId = 0, que significa "todos os alunos", e enviando os
-        // filtros opcionais. Os filtros vazios/zerados são ignorados pela procedure.
+        // enviando os filtros opcionais. Os filtros vazios/zerados são ignorados pela procedure.
+        //   alunoId = 0 (padrão) -> TODOS os alunos (consulta do professor)
+        //   alunoId > 0          -> só as atribuições daquele aluno (consulta de entregas do aluno)
         // ====================================================================
         public List<AtribuicaoItemViewModel> ConsultaAvancadaAtribuicoes(int id, string titulo, string descricao,
-            DateTime dataEntrega, decimal? pontuacaoMaxima, int cursoID, int professorID)
+            DateTime dataEntrega, decimal? pontuacaoMaxima, int cursoID, int professorID, int alunoId = 0)
         {
-            // Atenção: new SqlParameter("alunoId", 0) escolheria o construtor (string, SqlDbType),
-            // pois o literal 0 converte para enum. Por isso o valor vai em uma variável.
-            int todosOsAlunos = 0;
-
             SqlParameter[] p = {
-                new SqlParameter("alunoId", todosOsAlunos),
+                new SqlParameter("alunoId", alunoId),
                 new SqlParameter("ordem", "1"),
                 new SqlParameter("id", id),
                 new SqlParameter("titulo", titulo),
@@ -87,6 +85,20 @@ namespace SistemaAcademicoN2.DAO
             if (tabela.Rows.Count == 0)
                 return null;
             return MontaModel(tabela.Rows[0]);
+        }
+
+        //====================================================================
+        // RESUMO PARA O GRÁFICO DA HOME DO PROFESSOR
+        // Reaproveita a consulta avançada (filtrando pelo professor dono das tarefas) e conta:
+        //   Não entregue = Status "Pendente"
+        //   Entregue     = qualquer outro status (Entregue ou Avaliada)
+        // Cada atribuição (aluno x tarefa) conta uma vez.
+        // ====================================================================
+        public (int Entregues, int NaoEntregues) ResumoEntregasPorProfessor(int professorId)
+        {
+            var lista = ConsultaAvancadaAtribuicoes(0, "", "", SqlDateTime.MinValue.Value, null, 0, professorId);
+            int naoEntregues = lista.Count(a => a.Status == "Pendente");
+            return (lista.Count - naoEntregues, naoEntregues);
         }
 
         // Parâmetros do spUpdate_Atribuicao_Tarefa (chamada pelo Update herdado do PadraoDAO).

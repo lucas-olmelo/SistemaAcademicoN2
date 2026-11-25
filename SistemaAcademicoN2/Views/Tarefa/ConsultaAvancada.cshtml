@@ -1,9 +1,15 @@
-﻿@*@{
-    Layout = "~/Views/Shared/_Layout.cshtml";
-}*@
+﻿@{
+    //Layout = "~/Views/Shared/_Layout.cshtml";
+}
 
-<fieldset id="areaFiltro" class="form-group">
-    <legend>Consulta avançada de Atribuições</legend>
+<fieldset id="areaFiltro" class="form-group" data-url="@ViewBag.UrlConsulta">
+    @if(ViewBag.tipoUsuario == "Professor")
+    {
+        <legend>Consulta de Atribuições</legend>
+    } else if(ViewBag.tipoUsuario == "Aluno")
+    {
+    <legend>Consulta de Tarefas</legend>
+    }
     <div class="row">
         <div class="col-lg-1">
             ID<br />

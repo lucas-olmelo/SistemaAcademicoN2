@@ -3,85 +3,83 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<div class="container py-3">
-    <div class="mb-4">
-        <h2 class="fw-bold">Sobre o Sistema Acadêmico</h2>
-        <p class="text-muted mb-0">
-            Plataforma web desenvolvida para gestão de atividades acadêmicas, integrando professores e alunos no fluxo de atribuição, entrega e avaliação de tarefas.
-        </p>
-    </div>
+<div class="container mt-4">
+    <h1 class="mb-3">Sobre o Sistema Acadêmico</h1>
 
-    <div class="row g-4 mb-4">
-        <!-- Card Professor -->
-        <div class="col-md-6">
-            <div class="card shadow-sm h-100">
-                <div class="card-header bg-light">
-                    <h5 class="mb-0">Funcionalidades — Professor</h5>
-                </div>
-                <div class="card-body">
-                    <ul class="mb-0">
-                        <li class="mb-2">Gerenciamento de cursos, alunos e tarefas.</li>
-                        <li class="mb-2">Atribuição de tarefas em lote (Mestre-Detalhe).</li>
-                        <li class="mb-2">Consulta avançada com filtros assíncronos (AJAX).</li>
-                        <li>Avaliação de entregas e lançamento de notas.</li>
-                    </ul>
-                </div>
-            </div>
+    <hr />
+
+    <!-- Card 1: Propósito e Visão Geral -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Objetivo e Proposta do Projeto</h5>
         </div>
-
-        <!-- Card Aluno -->
-        <div class="col-md-6">
-            <div class="card shadow-sm h-100">
-                <div class="card-header bg-light">
-                    <h5 class="mb-0">Funcionalidades — Aluno</h5>
-                </div>
-                <div class="card-body">
-                    <ul class="mb-0">
-                        <li class="mb-2">Painel interativo com listagem de tarefas do curso.</li>
-                        <li class="mb-2">Confirmação de entrega com registro de data/hora.</li>
-                        <li class="mb-2">Acompanhamento de status (Pendente, Entregue e Avaliada).</li>
-                        <li>Visualização de notas e observações do professor.</li>
-                    </ul>
-                </div>
-            </div>
+        <div class="card-body">
+            <p class="mb-3">
+                O <strong>Sistema Acadêmico</strong> foi desenvolvido com o propósito de centralizar, organizar e ampliar o controle de professores e alunos sobre suas atividades e responsabilidades diárias. O foco principal da plataforma é oferecer um fluxo claro e eficiente para o <strong>gerenciamento, atribuição e acompanhamento de tarefas</strong>, reduzindo falhas de comunicação e facilitando a visualização do progresso acadêmico.
+            </p>
+            <p class="mb-0">
+                Por meio de painéis intuitivos e indicadores visuais de entrega, docentes podem distribuir demandas por curso e acompanhar em tempo real o status de conclusão de cada turma, enquanto os estudantes mantêm visibilidade total sobre seus prazos e pendências.
+            </p>
         </div>
     </div>
 
-    <div class="row g-4">
-        <!-- Card Tecnologias -->
-        <div class="col-md-7">
-            <div class="card shadow-sm h-100">
-                <div class="card-header bg-light">
-                    <h5 class="mb-0">Arquitetura e Tecnologias</h5>
-                </div>
-                <div class="card-body">
-                    <div class="d-flex flex-wrap gap-2 mb-3">
-                        <span class="badge bg-primary">C# / ASP.NET Core MVC</span>
-                        <span class="badge bg-dark"><a href="/swagger" target="_blank" class="badge bg-dark text-decoration-none">REST APIs & Swagger</a></span>
-                        <span class="badge bg-secondary">SQL Server & Stored Procedures</span>
-                        <span class="badge bg-info text-dark">Bootstrap 5</span>
-                        <span class="badge bg-warning text-dark">JavaScript / AJAX</span>
+    <!-- Card 2: Funcionalidades Principais -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Principais Recursos</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="p-3 rounded h-100" style="background-color: rgb(226, 232, 240); border: 1px solid rgb(15, 79, 163);">
+                        <h6 class="fw-bold mb-2">Gestão Acadêmica Integrada</h6>
+                        <p class="mb-0 small">
+                            Controle completo de cadastros e vínculos entre <strong>Alunos</strong>, <strong>Professores</strong>, <strong>Cursos</strong> e <strong>Tarefas</strong>, garantindo integridade nas atribuições.
+                        </p>
                     </div>
-                    <p class="text-muted small mb-0">
-                        Estruturado com classes base genéricas (<code>PadraoDAO&lt;T&gt;</code> e <code>PadraoController</code>), validações via Data Annotations e Regex, controle de acesso por sessão, proteção CSRF e exposição de endpoints REST documentados com Swagger (OpenAPI) para consulta de atribuições e alunos.
-                    </p>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="p-3 rounded h-100" style="background-color: rgb(226, 232, 240); border: 1px solid rgb(15, 79, 163);">
+                        <h6 class="fw-bold mb-2">Consultas Avançadas</h6>
+                        <p class="mb-0 small">
+                            Filtros dinâmicos e combinados que permitem localizar rapidamente atribuições por curso, professor, data de entrega, pontuação e descrição.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="p-3 rounded h-100" style="background-color: rgb(226, 232, 240); border: 1px solid rgb(15, 79, 163);">
+                        <h6 class="fw-bold mb-2">Acompanhamento Visual</h6>
+                        <p class="mb-0 small">
+                            Indicadores gráficos que consolidam o status de entrega das atividades, apoiando a tomada de decisão pedagógica de forma rápida.
+                        </p>
+                    </div>
                 </div>
             </div>
         </div>
+    </div>
 
-        <!-- Card Créditos -->
-        <div class="col-md-5">
-            <div class="card shadow-sm h-100">
-                <div class="card-header bg-light">
-                    <h5 class="mb-0">Informações do Projeto</h5>
-                </div>
-                <div class="card-body">
-                    <p class="mb-1"><strong>Desenvolvido por:</strong><br/>Anderson Leonardo M. Hilário - 082240033<br/>Lucas Oliveira de Melo - 082240014</p>
-                    <p class="mb-1"><strong>Curso:</strong> Engenharia de Computação</p>
-                    <p class="mb-1"><strong>Instituição:</strong> Faculdade Engenheiro Salvador Arena (FESA)</p>
-                    <p class="mb-0"><strong>Versão:</strong> 1.0 (Projeto N2.2 — 2026)</p>
-                </div>
-            </div>
+    <!-- Card 3: Arquitetura e Boas Práticas -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Arquitetura e Boas Práticas de Desenvolvimento</h5>
+        </div>
+        <div class="card-body">
+            <p class="mb-3">
+                A aplicação foi construída sobre a arquitetura <strong>ASP.NET Core MVC (.NET)</strong>, promovendo a separação clara de responsabilidades entre as camadas de apresentação (<em>Views</em>), controle de fluxo e regras de negócio (<em>Controllers</em> e <em>ViewModels</em>) e persistência de dados em banco relacional <strong>SQL Server</strong>.
+            </p>
+            <ul class="mb-0">
+                <li class="mb-2">
+                    <strong>Padrão DAO e Stored Procedures:</strong> Acesso a dados estruturado com consultas parametrizadas e procedimentos armazenados, aumentando a segurança, a manutenibilidade e a performance nas operações de banco.
+                </li>
+                <li class="mb-2">
+                    <strong>Componentização e Reuso de Interface:</strong> Utilização de <em>Partial Views</em>, validações de formulário e padronização de estilos para manter a consistência visual e evitar duplicação de código.
+                </li>
+                <li class="mb-0">
+                    <strong>Código Limpo e Organizado:</strong> Nomenclatura semântica, tratamento de exceções e controle de sessão voltados à confiabilidade e facilidade de evolução do sistema.
+                </li>
+            </ul>
         </div>
     </div>
 </div>

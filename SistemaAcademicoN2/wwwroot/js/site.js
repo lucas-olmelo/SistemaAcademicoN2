@@ -186,7 +186,7 @@ function aplicaFiltroConsultaAvancada() {
     var vProfessorID = document.getElementById('ProfessorID').value;
 
     $.ajax({
-        url: "/Tarefa/ObtemDadosConsultaAvancada",
+        url: document.getElementById('areaFiltro').dataset.url,   // definido pela controller em ViewBag.UrlConsulta
         data: {
             id: vId,
             titulo: vTitulo,

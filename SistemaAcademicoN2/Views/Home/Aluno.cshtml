@@ -11,6 +11,8 @@
 
 <br />
 
+<partial name="_GraficoEntregas" />
+
 <h2>@titulo</h2>
 <br />
 
@@ -106,7 +108,7 @@
 @if (TempData["Sucesso"] != null)
 {
     <script>
-        document.addEventListener("DOMContentLoaded", function () {
+        document.addEventListener("DOMContentLoaded", function() {
             Swal.fire({
                 title: 'Sucesso!',
                 text: @Html.Raw(Json.Serialize(TempData["Sucesso"])),
@@ -121,7 +123,7 @@
 @if (TempData["Erro"] != null)
 {
     <script>
-        document.addEventListener("DOMContentLoaded", function () {
+        document.addEventListener("DOMContentLoaded", function() {
             Swal.fire({
                 title: 'Atenção!',
                 text: @Html.Raw(Json.Serialize(TempData["Erro"])),
