@@ -3,7 +3,13 @@
 }
 
 <fieldset id="areaFiltro" class="form-group" data-url="@ViewBag.UrlConsulta">
-    <legend>Consulta avançada de Atribuições</legend>
+    @if(ViewBag.tipoUsuario == "Professor")
+    {
+        <legend>Consulta de Atribuições</legend>
+    } else if(ViewBag.tipoUsuario == "Aluno")
+    {
+    <legend>Consulta de Tarefas</legend>
+    }
     <div class="row">
         <div class="col-lg-1">
             ID<br />
