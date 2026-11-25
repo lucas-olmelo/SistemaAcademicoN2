@@ -1,6 +1,7 @@
 ﻿using SistemaAcademicoN2.Models;
 using System.Data;
 using System.Data.SqlClient;
+using System.Data.SqlTypes;
 
 namespace SistemaAcademicoN2.DAO
 {
@@ -84,6 +85,20 @@ namespace SistemaAcademicoN2.DAO
             if (tabela.Rows.Count == 0)
                 return null;
             return MontaModel(tabela.Rows[0]);
+        }
+
+        //====================================================================
+        // RESUMO PARA O GRÁFICO DA HOME DO PROFESSOR
+        // Reaproveita a consulta avançada (filtrando pelo professor dono das tarefas) e conta:
+        //   Não entregue = Status "Pendente"
+        //   Entregue     = qualquer outro status (Entregue ou Avaliada)
+        // Cada atribuição (aluno x tarefa) conta uma vez.
+        // ====================================================================
+        public (int Entregues, int NaoEntregues) ResumoEntregasPorProfessor(int professorId)
+        {
+            var lista = ConsultaAvancadaAtribuicoes(0, "", "", SqlDateTime.MinValue.Value, null, 0, professorId);
+            int naoEntregues = lista.Count(a => a.Status == "Pendente");
+            return (lista.Count - naoEntregues, naoEntregues);
         }
 
         // Parâmetros do spUpdate_Atribuicao_Tarefa (chamada pelo Update herdado do PadraoDAO).

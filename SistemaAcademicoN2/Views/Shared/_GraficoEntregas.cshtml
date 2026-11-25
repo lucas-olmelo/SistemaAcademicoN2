@@ -1,0 +1,101 @@
+﻿@* Gráfico de entregas (rosca). Usado em Home/Professor e Home/Aluno.
+   Lê do ViewBag: QtdEntregue, QtdNaoEntregue, TituloGrafico e UnidadeGrafico. *@
+@{
+    int qtdEntregue = (int?)ViewBag.QtdEntregue ?? 0;
+    int qtdNaoEntregue = (int?)ViewBag.QtdNaoEntregue ?? 0;
+    string tituloGrafico = (string)ViewBag.TituloGrafico ?? "Status de Entrega";
+    string unidadeGrafico = (string)ViewBag.UnidadeGrafico ?? "itens";
+}
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">@tituloGrafico</h5>
+    </div>
+    <div class="card-body painel-grafico-neutro m-3">
+        <div class="row align-items-center">
+            <!-- Coluna do Gráfico -->
+            <div class="col-md-6 d-flex justify-content-center">
+                <div style="width: 100%; max-width: 280px;">
+                    <canvas id="graficoEntregas"></canvas>
+                </div>
+            </div>
+
+            <!-- Coluna de Resumo Numérico -->
+            <div class="col-md-6 mt-3 mt-md-0">
+                <div class="p-3 rounded" style="background-color: rgba(11, 57, 117, 0.12); border: 1px solid rgb(15, 79, 163);">
+                    <h6 class="mb-3 fw-bold">Resumo Geral</h6>
+                    <p class="mb-2">
+                        <span class="badge me-2" style="background-color: rgb(244, 114, 182); color: rgb(7, 34, 70);">Entregue</span>
+                        <strong id="qtdEntregue">0</strong> @unidadeGrafico
+                    </p>
+                    <p class="mb-0">
+                        <span class="badge me-2" style="background-color: rgb(251, 191, 36); color: rgb(7, 34, 70);">Não Entregue</span>
+                        <strong id="qtdNaoEntregue">0</strong> @unidadeGrafico
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const totalEntregue = @qtdEntregue;
+    const totalNaoEntregue = @qtdNaoEntregue;
+
+    document.getElementById('qtdEntregue').textContent = totalEntregue;
+    document.getElementById('qtdNaoEntregue').textContent = totalNaoEntregue;
+
+    const ctx = document.getElementById('graficoEntregas');
+
+    if (totalEntregue + totalNaoEntregue === 0) {
+        // Sem dados: em vez de um gráfico vazio, mostra um aviso
+        ctx.parentElement.innerHTML = '<p class="text-muted text-center mb-0">Nenhum dado para exibir.</p>';
+    }
+    else {
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Entregue', 'Não Entregue'],
+                datasets: [{
+                    data: [totalEntregue, totalNaoEntregue],
+                    backgroundColor: [
+                        'rgb(244, 114, 182)', // Rosa (Entregue)
+                        'rgb(251, 191, 36)'   // Âmbar (Não Entregue)
+                    ],
+                    borderColor: 'rgb(11, 57, 117)',
+                    borderWidth: 2,
+                    hoverOffset: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                cutout: '65%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: 'rgb(11, 57, 117)', // Padronizado com o azul escuro do título
+                            padding: 16,
+                            font: {
+                                size: 14,
+                                weight: '600'
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const valor = context.parsed;
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const porcentagem = total > 0 ? ((valor / total) * 100).toFixed(1) : 0;
+                                return ` ${context.label}: ${valor} @unidadeGrafico (${porcentagem}%)`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>

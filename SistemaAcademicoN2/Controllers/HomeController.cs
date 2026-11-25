@@ -30,10 +30,34 @@ namespace SistemaAcademicoN2.Controllers
 
         public IActionResult Professor()
         {
-            PreparaListaCursosParaCombo();
-            var model = new AtribuicaoMestreViewModel();
-            model.DataAtribuicao = DateTime.Now;
-            return View(model);
+            try
+            {
+                PreparaTelaProfessor();
+                var model = new AtribuicaoMestreViewModel();
+                model.DataAtribuicao = DateTime.Now;
+                return View(model);
+            }
+            catch (Exception erro)
+            {
+                return View("Error", new ErrorViewModel(erro.ToString()));
+            }
+        }
+
+        // Dados que a view Professor.cshtml precisa (também usado quando o SalvarAtribuicao volta para ela)
+        private void PreparaTelaProfessor()
+        {
+            // Combos + URL do AJAX da consulta avançada embutida na view.
+            // Obs.: o formulário de atribuição (hoje comentado na view) usava PreparaListaCursosParaCombo(),
+            // que escreve em ViewBag.Cursos; se reativá-lo, ele precisará de outro nome de ViewBag.
+            PreparaCombosConsultaAvancada("/Tarefa/ObtemDadosConsultaAvancada");
+
+            // Gráfico (partial Shared/_GraficoEntregas.cshtml): entregue x não entregue
+            int professorId = int.Parse(HttpContext.Session.GetString("Id") ?? "0");
+            var resumo = new AtribuicaoDAO().ResumoEntregasPorProfessor(professorId);
+            ViewBag.QtdEntregue = resumo.Entregues;
+            ViewBag.QtdNaoEntregue = resumo.NaoEntregues;
+            ViewBag.TituloGrafico = "Status de Entrega das Atividades";
+            ViewBag.UnidadeGrafico = "atribuições";
         }
 
         public IActionResult Aluno()
@@ -45,6 +69,15 @@ namespace SistemaAcademicoN2.Controllers
 
                 AtribuicaoDAO DAO = new AtribuicaoDAO();
                 List<AtribuicaoItemViewModel> lista = DAO.Listagem(IdAluno);
+
+                // Gráfico (partial Shared/_GraficoEntregas.cshtml): mesma regra do professor,
+                // "Pendente" = não entregue; qualquer outro status = entregue
+                int naoEntregues = lista.Count(a => a.Status == "Pendente");
+                ViewBag.QtdEntregue = lista.Count - naoEntregues;
+                ViewBag.QtdNaoEntregue = naoEntregues;
+                ViewBag.TituloGrafico = "Status de Entrega das Tarefas";
+                ViewBag.UnidadeGrafico = "tarefas";
+
                 return View("Aluno", lista);
             }
             catch (Exception erro)
@@ -52,6 +85,7 @@ namespace SistemaAcademicoN2.Controllers
                 return View("Error", new ErrorViewModel(erro.ToString()));
             }
         }
+
 
         public IActionResult SalvarAtribuicao(AtribuicaoMestreViewModel model)
         {
