@@ -3,46 +3,100 @@
 <h1>Olá, @ViewBag.NomeUsuario.ToString().Split(' ')[0]!</h1>
 <br/>
 
-<h2>Atribuição de Tarefas</h2>
-<form action="SalvarAtribuicao" method="post">
-    <label class="control-label">Curso</label>
-    <select id="CursoID" asp-items="ViewBag.Cursos" class="form-control" onchange="buscaTarefasEAlunos()"> </select>
-    @*<span asp-validation-for="CursoID" class="text-danger"></span>*@
-    <br />
-    <label asp-for="TarefaId" class="control-label">Tarefa</label>
-    <select id="TarefaId" asp-for="TarefaId" class="form-control"> </select>
-    @*<span asp-validation-for="CursoID" class="text-danger"></span>*@
-    <br />
-    <label for="DataAtribuicao" class="control-label">Data de Atribuição</label>
-    <input asp-for="DataAtribuicao" class="form-control"/>
-    <span asp-validation-for="DataAtribuicao" class="text-danger"></span>
-    <br />
+<ul class="nav justify-content-center">
+  <li class="nav-item">
+    <a class="btn btn-outline-primary mx-2" asp-controller="Aluno" asp-action="Index">Alunos</a>
+  </li>
+  <li class="nav-item">
+    <a class="btn btn-outline-primary mx-2" asp-controller="Professor" asp-action="Index">Professores</a>
+  </li>
+  <li class="nav-item">
+    <a class="btn btn-outline-primary mx-2" asp-controller="Curso" asp-action="Index">Cursos</a>
+  </li>
+  <li class="nav-item">
+    <a class="btn btn-outline-primary mx-2" asp-controller="Tarefa" asp-action="Index">Tarefas</a>
+  </li>
+</ul>
 
-    <label class="control-label">Aluno</label>
-    <select id="AlunoId" class="form-control"> </select>
-    @*<span asp-validation-for="AlunoID" class="text-danger"></span>*@
-    <br />
+<br/>
+<form asp-controller="Home" asp-action="SalvarAtribuicao" method="post">
+    <!-- CARD 1: Dados da Atribuição -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">Atribuir Tarefa</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-5">
+                    <label asp-for="CursoId" class="form-label fw-semibold">Curso</label>
+                    <select asp-for="CursoId" asp-items="ViewBag.Cursos" id="CursoId" class="form-select" onchange="buscaTarefasEAlunos()"></select>
+                    <span asp-validation-for="CursoId" class="text-danger"></span>
+                </div>
 
-    <a onclick="adicionarAluno()" class="btn btn-primary">Adicionar aluno</a>
-    <a onclick="adicionarTodosAlunos()" class="btn btn-secondary">Adicionar todos os alunos</a>
+                <div class="col-md-4">
+                    <label asp-for="TarefaId" class="form-label fw-semibold">Tarefa</label>
+                    <select asp-for="TarefaId" id="TarefaId" class="form-select">
+                        <option value="0">Selecione uma tarefa...</option>
+                    </select>
+                    <span asp-validation-for="TarefaId" class="text-danger"></span>
+                </div>
 
-    <div id="blocoAtribuicoes" style="display: none;">
-        <table class="table table-responsive" id="tabelaAtribuicoes" >
-        <thead>
-            <tr>
-                <th>Ação</th>
-                <th>RA</th>
-                <th>Nome</th>
-                <th>Status</th>
-                <th>Nota</th>
-            </tr>
-        </thead>
-        <tbody></tbody>
-        </table>
-        <input type="submit" value="Salvar atribuição" id="btnSalvar" class="btn btn-success" />
+                <div class="col-md-3">
+                    <label asp-for="DataAtribuicao" class="form-label fw-semibold">Data de Atribuição</label>
+                    <input asp-for="DataAtribuicao" type="text" class="form-control" 
+                           value="@Model.DataAtribuicao.ToString("dd/MM/yyyy HH:mm")" readonly />
+                </div>
+
+                <div class="col-12">
+                    <label for="AlunoId" class="form-label fw-semibold">Adicionar Alunos</label>
+                    <div class="input-group">
+                        <select id="AlunoId" class="form-select">
+                            <option value="0">Selecione um aluno...</option>
+                        </select>
+                        <button type="button" class="btn btn-primary" onclick="adicionarAluno()">
+                            Adicionar aluno
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" onclick="adicionarTodosAlunos()">
+                            Adicionar todos os alunos
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-    <br />
+
+    <!-- CARD 2: Tabela de Alunos Selecionados -->
+    <div class="card shadow-sm" style="display: none;" id="blocoAtribuicoes">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Alunos Selecionados</h5>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" id="tabelaAtribuicoes">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 110px;" class="ps-3">Ação</th>
+                            <th style="width: 150px;">RA</th>
+                            <th>Nome</th>
+                            <th style="width: 140px;" class="text-center">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Linhas adicionadas via JavaScript (agora com 4 <td> em vez de 5) -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card-footer bg-white d-flex justify-content-center py-3">
+            <button type="submit" class="btn btn-success px-4">
+                Salvar atribuição
+            </button>
+        </div>
+    </div>
 </form>
+
 
 @if (TempData["Sucesso"] != null)
 {
@@ -59,32 +113,3 @@
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
     </div>
 }
-
-<div>
-    Alunos
-    <br/>
-    <a asp-area="" asp-controller="Aluno" asp-action="Create" class="btn btn-primary">Cadastrar aluno</a>
-    <a asp-area="" asp-controller="Aluno" asp-action="Index" class="btn btn-secondary">Listagem de alunos</a>
-    <br/>
-    <br/>
-
-    Professores
-    <br/>
-    <a asp-area="" asp-controller="Professor" asp-action="Create" class="btn btn-primary">Cadastrar professor</a>
-    <a asp-area="" asp-controller="Professor" asp-action="Index" class="btn btn-secondary">Listagem de professores</a>
-    <br/>
-    <br/>
-
-    Cursos
-    <br/>
-    <a asp-area="" asp-controller="Curso" asp-action="Create" class="btn btn-primary">Cadastrar curso</a>
-    <a asp-area="" asp-controller="Curso" asp-action="Index" class="btn btn-secondary">Listagem de cursos</a>
-    <br/>
-    <br/>
-
-    Tarefas
-    <br/>
-    <a asp-area="" asp-controller="Tarefa" asp-action="Create" class="btn btn-primary">Criar tarefa</a>
-    <a asp-area="" asp-controller="Tarefa" asp-action="Index" class="btn btn-secondary">Listagem de tarefas</a>
-    <br/>
-</div>

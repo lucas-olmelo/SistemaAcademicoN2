@@ -1,5 +1,5 @@
 ﻿function buscaTarefasEAlunos() {
-    var valor1 = $("#CursoID").val();
+    var valor1 = $("#CursoId").val();
 
     var linkAPI = '/Home/BuscaTarefasAjax?cursoID=' + valor1;
     $.ajax({
