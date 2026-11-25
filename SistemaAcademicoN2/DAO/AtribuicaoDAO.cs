@@ -53,7 +53,7 @@ namespace SistemaAcademicoN2.DAO
                 new SqlParameter("professorID", professorID)
             };
 
-            var tabela = HelperDAO.ExecutaProcSelect(NomeSpListagem, p);
+            var tabela = HelperDAO.ExecutaProcSelect("spListagem_AtribuicoesPorAluno", p);
             var lista = new List<AtribuicaoItemViewModel>();
             foreach (DataRow dr in tabela.Rows)
                 lista.Add(MontaModel(dr));

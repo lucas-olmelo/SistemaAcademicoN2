@@ -1,5 +1,9 @@
 ﻿@model AtribuicaoMestreViewModel
 
+@{
+    ViewData["Title"] = "Home";
+}
+
 <h1>Olá, @ViewBag.NomeUsuario.ToString().Split(' ')[0]!</h1>
 <br />
 
@@ -25,9 +29,11 @@
 <br />
 <partial name="~/Views/Tarefa/ConsultaAvancada.cshtml" model="ViewBag.ListaAtribuicoes as List<AtribuicaoItemViewModel>" />
 
-<!--<form asp-controller="Home" asp-action="SalvarAtribuicao" method="post">
-<!-- CARD 1: Dados da Atribuição -->
-<!--<div class="card shadow-sm mb-4">
+<a class="btn btn-home-professor justify-content-center" onclick="exibeCriacaoAtribuicao()">Atribuir Tarefa</a><br/><br/>
+
+<form asp-controller="Home" asp-action="SalvarAtribuicao" method="post" id="formAtribuicao" style="display: none;">
+    <!-- CARD 1: Dados da Atribuição -->
+    <div class="card shadow-sm mb-4">
         <div class="card-header bg-light">
             <h5 class="mb-0">Atribuir Tarefa</h5>
         </div>
@@ -70,20 +76,64 @@
             </div>
         </div>
     </div>
-    </form>
-    -->
-@if (TempData["Sucesso"] != null)
-{
-    <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
-        <strong>Sucesso!</strong> @TempData["Sucesso"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
-    </div>
-}
+    <!-- CARD 2: Tabela de Alunos Selecionados -->
+    <div class="card shadow-sm" style="display: none;" id="blocoAtribuicoes">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Alunos Selecionados</h5>
+        </div>
 
-@if (TempData["Erro"] != null)
-{
-    <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
-        <strong>Atenção!</strong> @TempData["Erro"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
-    </div>
-}
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" id="tabelaAtribuicoes">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 110px;" class="ps-3">Ação</th>
+                            <th style="width: 150px;">RA</th>
+                            <th>Nome</th>
+                            <th style="width: 140px;" class="text-center">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Linhas adicionadas via JavaScript (agora com 4 <td> em vez de 5) -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card-footer bg-white d-flex justify-content-center py-3">
+            <button type="submit" class="btn btn-success px-4">
+                Salvar atribuição
+            </button>
+        </div>
+</form>
+
+<div>
+    @if (TempData["Sucesso"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+            <strong>Sucesso!</strong> @TempData["Sucesso"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+        </div>
+    }
+
+    @if (TempData["Erro"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+            <strong>Atenção!</strong> @TempData["Erro"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+        </div>
+    }
+</div>
+
+
+
+<script>
+    function exibeCriacaoAtribuicao() {
+        var form = document.getElementById("formAtribuicao");
+        if (form.style.display === "none" || form.style.display === "") {
+            form.style.display = "block";
+        } else {
+            form.style.display = "none";
+        }
+    }
+</script>
